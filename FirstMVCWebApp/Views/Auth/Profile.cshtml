@@ -1,0 +1,253 @@
+﻿@using FirstMVCWebApp.Dtos
+@model ProfileDto;
+
+<!-- Header Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-3 text-warning" href="#">
+            🍕 Slice &amp; Co.
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-white d-none d-sm-inline">Welcome back, <strong id="navUserName">@Model.UserName</strong></span>
+            @* send id as route value *@
+            <a class="btn btn-outline-light btn-sm" asp-controller="Auth" asp-action="BacktoLanding" asp-route-id="@Model.id">
+                <i class="bi bi-arrow-return-left"></i>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Profile Container -->
+<div class="container pb-5">
+
+    <!-- Page Title & Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Account & Profile</h2>
+            <p class="text-muted mb-0">Manage your personal details, delivery addresses, and security settings.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Sidebar / Avatar Card -->
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm text-center p-4 mb-4">
+                <div class="profile-avatar-wrapper mb-3">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80" id="avatarPreview" class="profile-avatar" alt="User Profile">
+                    <label for="avatarInput" class="avatar-upload-btn" title="Change Avatar">
+                        <i class="bi bi-camera-fill"></i>
+                    </label>
+                    <input type="file" id="avatarInput" accept="image/*" class="d-none" onchange="previewAvatar(event)">
+                </div>
+
+                <h5 class="fw-bold mb-1" id="profileCardName">@Model.FirstName @Model.LastName</h5>
+                <p class="text-muted small mb-3">@Model.Email</p>
+
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i> VIP Tier</span>
+                    <span class="badge bg-success-subtle text-success">Verified Account</span>
+                </div>
+
+                <div class="border-top pt-3 text-start">
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Total Orders:</span>
+                        <strong class="text-dark">@Model.TotalOrders Orders</strong>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>Member Since:</span>
+                        <strong class="text-dark">@Model.JoinedDate</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loyalty Status Card -->
+            <div class="card border-0 shadow-sm p-4 bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-award-fill me-2 text-warning"></i>Hub Rewards</h6>
+                    <span class="badge bg-light text-primary">350 Pts</span>
+                </div>
+                <p class="small mb-3">You are 150 points away from a FREE Large Pepperoni Pizza!</p>
+                <div class="progress bg-white bg-opacity-25" style="height: 8px;">
+                    <div class="progress-bar bg-warning" role="progressbar" style="width: 70%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Content Area -->
+        <div class="col-12 col-lg-8">
+
+            <!-- Account Tabs -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom-0 pt-3 px-4">
+                    <ul class="nav nav-tabs card-header-tabs" id="profileTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active fw-semibold" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal-pane" type="button" role="tab">Personal Info</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-semibold" id="address-tab" data-bs-toggle="tab" data-bs-target="#address-pane" type="button" role="tab">Saved Addresses</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-semibold" id="security-tab" data-bs-toggle="tab" data-bs-target="#security-pane" type="button" role="tab">Security & Password</button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="tab-content" id="profileTabsContent">
+
+                        <!-- Tab 1: Personal Info -->
+                        <div class="tab-pane fade show active" id="personal-pane" role="tabpanel">
+                            <form asp-controller="Auth" asp-action="SaveProfile" method="post" id="personalInfoForm">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" asp-for="id" />
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label text-muted small fw-semibold">First Name</label>
+                                        <input type="text" class="form-control" id="firstNameInput" name="FirstName" asp-for="FirstName" value="@Model.FirstName" required>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label text-muted small fw-semibold">Last Name</label>
+                                        <input type="text" class="form-control" id="lastNameInput" name="LastName" asp-for="LastName" value="@Model.LastName" required>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label text-muted small fw-semibold">Email Address</label>
+                                        <input type="email" class="form-control" id="emailInput" name="Email" asp-for="Email" value="@Model.Email" required disabled>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label text-muted small fw-semibold">Phone Number</label>
+                                        <input type="tel" class="form-control" id="phoneInput" name="Phone" asp-for="Phone" value="@Model.Phone" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label text-muted small fw-semibold">Special Order Notes / Dietary Preferences</label>
+                                        <textarea class="form-control" rows="3" name="Remarks" asp-for="Remarks" placeholder="e.g., Extra marinara sauce, allergic to peanuts, leave pizza at front door...">@Model.Remarks</textarea>
+                                    </div>
+                                </div>
+                                <hr class="my-4">
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary fw-bold px-4"><i class="bi bi-check2 me-1"></i> Save Profile</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Tab 2: Saved Addresses -->
+                        <div class="tab-pane fade" id="address-pane" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0">Delivery Locations</h6>
+                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addAddressModal"><i class="bi bi-plus-lg me-1"></i> Add New Address</button>
+                            </div>
+
+                            <div class="list-group mb-3">
+                                <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                                    <div>
+                                        <div class="fw-bold mb-1">Home <span class="badge bg-primary ms-1">Default</span></div>
+                                        <div class="text-muted small">742 Evergreen Terrace, Springfield, IL 62704</div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-light border"><i class="bi bi-pencil"></i></button>
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                </div>
+
+                                <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                                    <div>
+                                        <div class="fw-bold mb-1">Work</div>
+                                        <div class="text-muted small">100 Industrial Parkway, Suite 400, Springfield, IL 62701</div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-light border"><i class="bi bi-pencil"></i></button>
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Security & Password -->
+                        <div class="tab-pane fade" id="security-pane" role="tabpanel">
+                            <form asp-controller="Auth" asp-action="SaveSecurity" method="post">
+                                <input type="hidden" asp-for="id" />
+                                <h6 class="fw-bold mb-3">Change Password</h6>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small fw-semibold">Current Password</label>
+                                    <input type="password" class="form-control" required placeholder="••••••••" value="@Model.Password">
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label text-muted small fw-semibold">New Password</label>
+                                        <input type="password" class="form-control" id="newPassword" name="Password" asp-for="Password" required placeholder="Minimum 8 characters">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label text-muted small fw-semibold">Confirm New Password</label>
+                                        <input type="password" class="form-control" id="confirmPassword" name="ConfirmPassword" required placeholder="Re-enter new password">
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+                                <h6 class="fw-bold mb-3">Two-Factor Authentication</h6>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="2faSwitch" checked>
+                                    <label class="form-check-label fw-semibold" for="2faSwitch">Require SMS code at sign in</label>
+                                    <div class="text-muted small">Protect your payment methods and order history with two-step login.</div>
+                                </div>
+
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary fw-bold px-4"><i class="bi bi-shield-check me-1"></i> Update Security Settings</button>
+                                </div>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Add Address Modal -->
+<div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Add Delivery Address</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Address Label</label>
+                    <input type="text" class="form-control" placeholder="e.g., Home, Work, Gym">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-semibold">Street Address</label>
+                    <input type="text" class="form-control" placeholder="123 Main St...">
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label text-muted small fw-semibold">City</label>
+                        <input type="text" class="form-control">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-muted small fw-semibold">ZIP Code</label>
+                        <input type="text" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="showToast('New address saved!')">Save Address</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Toast Notification -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="saveToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+                <i class="bi bi-check-circle-fill me-2"></i> Changes saved successfully!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,83 @@
+﻿@using FirstMVCWebApp.Dtos
+@model UserDto;
+
+<div>
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+</div>
+<form id="registerForm" class="container vh-100 d-flex justify-content-center align-items-center" asp-action="CreateUser" novalidate>
+
+    <div class="card shadow p-4" style="max-width: 400px; width:100%;">
+        <h3 class="text-center mb-4">Register</h3>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label for="email" class="form-label">Email ID</label>
+            <input type="email"
+                   class="form-control"
+                   id="email"
+                   name="Email"
+                   asp-for="Email"
+                   placeholder="Enter your email"
+                   required>
+        </div>
+
+        <!-- Username -->
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text"
+                   class="form-control"
+                   id="username"
+                   name="Username"
+                   asp-for="UserName"
+                   placeholder="Choose a username"
+                   required>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password"
+                   class="form-control"
+                   id="password"
+                   name="Password"
+                   asp-for="Password"
+                   placeholder="Create a password"
+                   required>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mb-3">
+            <label for="confirmPassword" class="form-label">Confirm Password</label>
+            <input type="password"
+                   class="form-control"
+                   id="confirmPassword"
+                   placeholder="Re-enter your password"
+                   required>
+            <div id="passwordFeedback" class="invalid-feedback">
+                Passwords do not match.
+            </div>
+        </div>
+
+        <!-- Register Button -->
+        <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-primary">
+                Register
+            </button>
+        </div>
+
+        <!-- Existing User / Login -->
+        <div class="text-center">
+            <span class="text-muted">Already have an account?</span>
+            @* 1 way by using href attribute *@
+            <a href="/Auth/Login" class="text-decoration-none fw-bold">Login here</a>
+            @* 2 way by asp-action attribute *@
+            @* <a asp-action="Login" class="text-decoration-none fw-bold">Login here</a> *@
+        </div>
+
+    </div>
+</form>

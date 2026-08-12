@@ -1,0 +1,180 @@
+﻿<!-- Main content is rendered inside the layout's main area. -->
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+    <h1 class="h2 fw-bold">Orders Management</h1>
+    <button class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> New Manual Order
+    </button>
+</div>
+
+<!-- Filters and Search Bar -->
+<div class="card shadow-sm border-0 mb-4 p-3">
+    <div class="row g-3">
+        <div class="col-12 col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                <input type="text" id="orderSearch" class="form-control border-start-0" placeholder="Search by Order ID or Customer name...">
+            </div>
+        </div>
+        <div class="col-12 col-md-8 d-flex gap-2 justify-content-md-end overflow-auto">
+            <button class="btn btn-outline-primary active rounded-pill px-3 filter-btn" onclick="filterOrders('all', this)">All (6)</button>
+            <button class="btn btn-outline-secondary rounded-pill px-3 filter-btn" onclick="filterOrders('Pending', this)">Pending</button>
+            <button class="btn btn-outline-secondary rounded-pill px-3 filter-btn" onclick="filterOrders('Baking', this)">Baking</button>
+            <button class="btn btn-outline-secondary rounded-pill px-3 filter-btn" onclick="filterOrders('Out for Delivery', this)">Delivery</button>
+            <button class="btn btn-outline-secondary rounded-pill px-3 filter-btn" onclick="filterOrders('Completed', this)">Completed</button>
+        </div>
+    </div>
+</div>
+
+<!-- Orders Table Card -->
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table align-middle table-hover mb-0" id="ordersTable">
+            <thead class="table-light">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Date & Time</th>
+                    <th>Customer Details</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-status="Baking">
+                    <td class="fw-bold">#PZ-1082</td>
+                    <td><small class="text-muted">Today, 06:45 PM</small></td>
+                    <td>
+                        <div class="fw-bold">Alex Johnson</div>
+                        <small class="text-muted">+1 555-0192</small>
+                    </td>
+                    <td>1x Large Pepperoni, 1x Coke</td>
+                    <td class="fw-bold">$24.50</td>
+                    <td><span class="badge bg-success-subtle text-success border border-success-subtle">Paid</span></td>
+                    <td><span class="badge bg-warning text-dark status-badge">Baking</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#PZ-1082', 'Alex Johnson', '1x Large Pepperoni, 1x Coke', '$24.50', 'Baking')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Out for Delivery">
+                    <td class="fw-bold">#PZ-1081</td>
+                    <td><small class="text-muted">Today, 06:30 PM</small></td>
+                    <td>
+                        <div class="fw-bold">Sarah Parker</div>
+                        <small class="text-muted">+1 555-0143</small>
+                    </td>
+                    <td>2x Medium Margherita</td>
+                    <td class="fw-bold">$32.00</td>
+                    <td><span class="badge bg-success-subtle text-success border border-success-subtle">Paid</span></td>
+                    <td><span class="badge bg-info text-dark status-badge">Out for Delivery</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#PZ-1081', 'Sarah Parker', '2x Medium Margherita', '$32.00', 'Out for Delivery')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Pending">
+                    <td class="fw-bold">#PZ-1080</td>
+                    <td><small class="text-muted">Today, 06:15 PM</small></td>
+                    <td>
+                        <div class="fw-bold">Mike Miller</div>
+                        <small class="text-muted">+1 555-0188</small>
+                    </td>
+                    <td>1x BBQ Chicken, Garlic Bread</td>
+                    <td class="fw-bold">$28.99</td>
+                    <td><span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">COD</span></td>
+                    <td><span class="badge bg-secondary status-badge">Pending</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#PZ-1080', 'Mike Miller', '1x BBQ Chicken, Garlic Bread', '$28.99', 'Pending')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Completed">
+                    <td class="fw-bold">#PZ-1079</td>
+                    <td><small class="text-muted">Today, 05:50 PM</small></td>
+                    <td>
+                        <div class="fw-bold">Emma Watson</div>
+                        <small class="text-muted">+1 555-0122</small>
+                    </td>
+                    <td>1x Veggie Supreme</td>
+                    <td class="fw-bold">$18.50</td>
+                    <td><span class="badge bg-success-subtle text-success border border-success-subtle">Paid</span></td>
+                    <td><span class="badge bg-success status-badge">Completed</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#PZ-1079', 'Emma Watson', '1x Veggie Supreme', '$18.50', 'Completed')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Completed">
+                    <td class="fw-bold">#PZ-1078</td>
+                    <td><small class="text-muted">Today, 05:20 PM</small></td>
+                    <td>
+                        <div class="fw-bold">David Smith</div>
+                        <small class="text-muted">+1 555-0177</small>
+                    </td>
+                    <td>1x Meat Lovers, 2x Sprite</td>
+                    <td class="fw-bold">$34.10</td>
+                    <td><span class="badge bg-success-subtle text-success border border-success-subtle">Paid</span></td>
+                    <td><span class="badge bg-success status-badge">Completed</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#PZ-1078', 'David Smith', '1x Meat Lovers, 2x Sprite', '$34.10', 'Completed')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Pending">
+                    <td class="fw-bold">#PZ-1077</td>
+                    <td><small class="text-muted">Today, 05:00 PM</small></td>
+                    <td>
+                        <div class="fw-bold">Rachel Green</div>
+                        <small class="text-muted">+1 555-0105</small>
+                    </td>
+                    <td>1x Hawaiian Special</td>
+                    <td class="fw-bold">$16.00</td>
+                    <td><span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">COD</span></td>
+                    <td><span class="badge bg-secondary status-badge">Pending</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#PZ-1077', 'Rachel Green', '1x Hawaiian Special', '$16.00', 'Pending')">View</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@* layout provides main and row wrapper *@
+
+<!-- Order Details & Status Update Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="modalOrderId">Order Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="text-muted small">Customer</label>
+                    <div class="fw-bold fs-6" id="modalCustomerName">-</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Ordered Items</label>
+                    <div class="fw-semibold" id="modalItems">-</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Total Amount</label>
+                    <div class="fw-bold text-primary fs-5" id="modalTotal">-</div>
+                </div>
+                <div class="mb-3">
+                    <label for="updateStatusSelect" class="form-label fw-bold">Update Order Status</label>
+                    <select class="form-select" id="updateStatusSelect">
+                        <option value="Pending">Pending</option>
+                        <option value="Baking">Baking</option>
+                        <option value="Out for Delivery">Out for Delivery</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="saveStatusUpdate()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>

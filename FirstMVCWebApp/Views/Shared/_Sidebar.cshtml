@@ -1,0 +1,44 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    bool IsActive(string controller, string action = null) =>
+        string.Equals(controller, currentController, StringComparison.OrdinalIgnoreCase)
+        && (action == null || string.Equals(action, currentAction, StringComparison.OrdinalIgnoreCase));
+}
+<nav class="col-md-3 col-lg-2 d-md-block sidebar p-3 text-white">
+    <a href="#" class="d-flex align-items-center text-white text-decoration-none mb-4 fs-4 fw-bold">
+        🍕 Slice &amp; Co.
+    </a>
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a asp-controller="Dashboard" asp-action="Home" class="nav-link @(IsActive("Dashboard","Home") ? "active" : "")">
+                <i class="bi bi-speedometer2 me-2"></i> Dashboard
+            </a>
+        </li>
+        <li>
+            <a asp-controller="Orders" asp-action="Orders" class="nav-link @(IsActive("Orders","Orders") ? "active" : "")">
+                <i class="bi bi-receipt-cutoff me-2"></i> Orders
+            </a>
+        </li>
+        <li>
+            <a asp-controller="Menu" asp-action="Menu" class="nav-link @(IsActive("Menu","Menu") ? "active" : "")">
+                <i class="bi bi-menu-button-wide me-2"></i> Menu
+            </a>
+        </li>
+        <li>
+            <a asp-controller="Customer" asp-action="Customer" class="nav-link @(IsActive("Customer","Customer") ? "active" : "")">
+                <i class="bi bi-people me-2"></i> Customers
+            </a>
+        </li>
+        <li>
+            <a asp-controller="Setting" asp-action="Setting" class="nav-link @(IsActive("Setting","Setting") ? "active" : "")">
+                <i class="bi bi-gear me-2"></i> Settings
+            </a>
+        </li>
+        <li class="nav-item">
+            <a asp-controller="Auth" asp-action="LogoutUser" class="nav-link @(IsActive("Auth", "LogoutUser") ? "active" : "")">
+                <i class="bi bi-box-arrow-right me-2"></i> Logout
+            </a>
+        </li>
+    </ul>
+</nav>

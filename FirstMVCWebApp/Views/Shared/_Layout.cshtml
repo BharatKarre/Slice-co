@@ -1,0 +1,703 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FirstMVCWebApp</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts: Inter (sans) and Merriweather (serif) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/FirstMVCWebApp.styles.css" asp-append-version="true" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    @* Dashboard Style *@
+    <style>
+            :root {
+                --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+                --font-serif: 'Merriweather', Georgia, 'Times New Roman', Times, serif;
+            }
+
+            body {
+                background-color: #f8f9fa;
+                font-family: var(--font-sans);
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+
+            .sidebar {
+                min-height: 100vh;
+                background-color: #212529;
+            }
+
+                .sidebar .nav-link {
+                    color: #adb5bd;
+                    font-size: 1rem;
+                    margin-bottom: 0.2rem;
+                }
+
+                    .sidebar .nav-link:hover, .sidebar .nav-link.active {
+                        color: #fff;
+                        background-color: #0d6efd;
+                        border-radius: 0.375rem;
+                    }
+
+            .card-icon-bg {
+                width: 48px;
+                height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 0.5rem;
+            }
+
+            .item-img {
+                width: 50px;
+                height: 50px;
+                object-fit: cover;
+                border-radius: 8px;
+            }
+
+            .avatar {
+                width: 42px;
+                height: 42px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: bold;
+                font-size: 0.9rem;
+            }
+
+            .settings-nav .nav-link {
+                color: #495057;
+                border-radius: 0.5rem;
+                padding: 0.75rem 1rem;
+                font-weight: 500;
+            }
+
+                .settings-nav .nav-link.active {
+                    background-color: #e7f1ff;
+                    color: #0d6efd;
+                    font-weight: 600;
+                }
+    </style>
+    @* Landing Style *@
+    <style>
+            .hero-section {
+                background: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)), url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1350&q=80') center/cover no-repeat;
+                padding: 100px 0;
+                color: white;
+            }
+
+            .pizza-card {
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                border: none;
+            }
+
+                .pizza-card:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+                }
+
+                .pizza-card img {
+                    height: 200px;
+                    object-fit: cover;
+                }
+
+            .cart-badge {
+                font-size: 0.75rem;
+                position: absolute;
+                top: -5px;
+                right: -5px;
+            }
+    </style>
+</head>
+<body class="bg-dark">
+    @* <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">FirstMVCWebApp</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                        @if (User?.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Auth" asp-action="LogoutUser">Logout</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header> *@
+    @{ 
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        var isAuthPage = ((string.Equals(currentController, "Auth", StringComparison.OrdinalIgnoreCase)
+                         && (string.Equals(currentAction, "Login", StringComparison.OrdinalIgnoreCase)
+                         || string.Equals(currentAction, "Register", StringComparison.OrdinalIgnoreCase)
+                         || string.Equals(currentAction, "LoginUser", StringComparison.OrdinalIgnoreCase)
+                         || string.Equals(currentAction, "Profile", StringComparison.OrdinalIgnoreCase)))
+                         || (string.Equals(currentController, "Dashboard", StringComparison.OrdinalIgnoreCase)
+                         && string.Equals(currentAction, "Landing", StringComparison.OrdinalIgnoreCase)))
+                         ;
+    }
+
+    @if (isAuthPage)
+    {
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        <div class="container-fluid">
+            <div class="row">
+                <partial name="_Sidebar" />
+                <main role="main" class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+
+    <footer class="border-top" style="background:var(--bg-secondary); border-top:1px solid var(--border-light); padding:50px 0 30px; margin-top:80px; color:var(--text-secondary);">
+        <div class="container">
+            <div class="row gy-4 footer-layout-responsive">
+                <div class="col-md-5">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span style="font-size:1.5rem">🍕</span>
+                        <span style="font-size:1.3rem; font-weight:800; font-family:var(--font-serif); color:white">Slice &amp; Co.</span>
+                    </div>
+                    <p style="font-size:0.88rem; line-height:1.6; max-width:280px; margin-bottom:16px; color:white">
+                        Premium wood-fired pizza delivered to your doorstep. Handmade, fresh, and baked to perfection.
+                    </p>
+                    <div style="font-size:0.8rem; color:var(--text-muted); color:white">
+                        &copy; @DateTime.Now.Year Slice &amp; Co. All rights reserved.
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    @* <h6 class="text-white small fw-bold text-uppercase mb-3">Explore</h6>
+                    <ul class="list-unstyled small">
+                        <li><a class="text-decoration-none text-muted" asp-controller="Menu" asp-action="Menu">Menu creations</a></li>
+                        <li><a class="text-decoration-none text-muted" href="#">Custom pizza builder</a></li>
+                        <li><a class="text-decoration-none text-muted" href="#">Track current order</a></li>
+                    </ul> *@
+                </div>
+
+                <div class="col-md-4">
+                    <h6 class="text-white small fw-bold text-uppercase mb-3">Baking Hours</h6>
+                    <ul class="list-unstyled small text-muted">
+                        <li class="text-white"><strong>Mon - Thu:</strong> 11:30 AM - 10:00 PM</li>
+                        <li class="text-white"><strong>Fri - Sat:</strong> 11:30 AM - 11:30 PM</li>
+                        <li class="text-white"><strong>Sunday:</strong> 12:00 PM - 9:30 PM</li>
+                        <li class="mt-2 text-white">📍 89 Gourmet Ave, Food District</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="text-center mt-4 pt-3" style="border-top:1px solid var(--border-light); font-size:0.9rem; color:var(--text-muted); color:white">
+                Designed with ❤️ for gourmet pizza lovers.
+            </div>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @* Eye icon Toggle Script *@
+    <script>
+            const togglePassword = document.getElementById('togglePassword');
+            const password = document.getElementById('password');
+            const icon = togglePassword.querySelector('i');
+
+            togglePassword.addEventListener('click', function() {
+                const isPassword = password.getAttribute('type') === 'password';
+
+                password.setAttribute('type', isPassword ? 'text' : 'password');
+
+                icon.classList.toggle('bi-eye');
+                icon.classList.toggle('bi-eye-slash');
+            });
+    </script>
+    @* Password Match Validation Script *@
+    <script>
+            const regForm = document.getElementById('registerForm');
+            const regPassword = document.getElementById('password');
+            const regConfirmPassword = document.getElementById('confirmPassword');
+
+            function validatePasswordMatch() {
+                if (regConfirmPassword.value && regPassword.value !== regConfirmPassword.value) {
+                    regConfirmPassword.setCustomValidity("Passwords do not match.");
+                    regConfirmPassword.classList.add('is-invalid');
+                    regConfirmPassword.classList.remove('is-valid');
+                } else if (regConfirmPassword.value) {
+                    regConfirmPassword.setCustomValidity("");
+                    regConfirmPassword.classList.remove('is-invalid');
+                    regConfirmPassword.classList.add('is-valid');
+                } else {
+                    regConfirmPassword.setCustomValidity("");
+                    regConfirmPassword.classList.remove('is-invalid', 'is-valid');
+                }
+            }
+
+            regPassword.addEventListener('input', validatePasswordMatch);
+            regConfirmPassword.addEventListener('input', validatePasswordMatch);
+
+            regForm.addEventListener('submit', function(event) {
+                validatePasswordMatch();
+
+                if (!regForm.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                regForm.classList.add('was-validated');
+            });
+    </script>
+    <!-- Dashboard Chart Script -->
+    <script>
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM', '6 PM', '7 PM', '8 PM'],
+                    datasets: [{
+                        label: 'Hourly Sales ($)',
+                        data: [120, 350, 420, 200, 180, 220, 480, 590, 610, 400],
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.08)',
+                        fill: true,
+                        tension: 0.3,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+    </script>
+    <!-- Filter and Search of Orders Page Script -->
+    <script>
+            let activeRow = null;
+
+            // Search Filter
+            document.getElementById('orderSearch').addEventListener('keyup', function() {
+                const query = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#ordersTable tbody tr');
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(query) ? '' : 'none';
+                });
+            });
+
+            // Status Filter Tabs
+            function filterOrders(status, btnElement) {
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('btn-primary', 'active');
+                    btn.classList.add('btn-outline-secondary');
+                });
+                btnElement.classList.remove('btn-outline-secondary');
+                btnElement.classList.add('btn-primary', 'active');
+
+                const rows = document.querySelectorAll('#ordersTable tbody tr');
+                rows.forEach(row => {
+                    if (status === 'all' || row.getAttribute('data-status') === status) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            // Modal Details Populate
+            function showDetails(id, customer, items, total, status) {
+                document.getElementById('modalOrderId').innerText = 'Order ' + id;
+                document.getElementById('modalCustomerName').innerText = customer;
+                document.getElementById('modalItems').innerText = items;
+                document.getElementById('modalTotal').innerText = total;
+                document.getElementById('updateStatusSelect').value = status;
+
+                // Find clicked row to support updating status
+                const rows = document.querySelectorAll('#ordersTable tbody tr');
+                rows.forEach(row => {
+                    if (row.cells[0].innerText.trim() === id) {
+                        activeRow = row;
+                    }
+                });
+            }
+
+            // Save Updated Status
+            function saveStatusUpdate() {
+                if (!activeRow) return;
+                const newStatus = document.getElementById('updateStatusSelect').value;
+                activeRow.setAttribute('data-status', newStatus);
+
+                const badge = activeRow.querySelector('.status-badge');
+                badge.innerText = newStatus;
+
+                // Update badge styling
+                badge.className = 'badge status-badge ';
+                if (newStatus === 'Pending') badge.classList.add('bg-secondary');
+                else if (newStatus === 'Baking') badge.classList.add('bg-warning', 'text-dark');
+                else if (newStatus === 'Out for Delivery') badge.classList.add('bg-info', 'text-dark');
+                else if (newStatus === 'Completed') badge.classList.add('bg-success');
+            }
+    </script>
+    <!-- Menu Script -->
+    <script>
+            // Search Filter
+            document.getElementById('menuSearch').addEventListener('keyup', function() {
+                const query = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#menuTable tbody tr');
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(query) ? '' : 'none';
+                });
+            });
+
+            // Category Filter Tabs
+            function filterMenu(category, btnElement) {
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('btn-primary', 'active');
+                    btn.classList.add('btn-outline-secondary');
+                });
+                btnElement.classList.remove('btn-outline-secondary');
+                btnElement.classList.add('btn-primary', 'active');
+
+                const rows = document.querySelectorAll('#menuTable tbody tr');
+                rows.forEach(row => {
+                    if (category === 'all' || row.getAttribute('data-category') === category) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            // Toggle stock label text dynamically
+            document.addEventListener('change', function(e) {
+                if (e.target.classList.contains('form-check-input')) {
+                    const label = e.target.nextElementSibling;
+                    label.innerText = e.target.checked ? 'In Stock' : 'Out of Stock';
+                }
+            });
+
+            // Delete Row
+            function deleteRow(btn) {
+                if (confirm('Are you sure you want to remove this item from the menu?')) {
+                    const row = btn.closest('tr');
+                    row.remove();
+                }
+            }
+
+            // Handle Add Item Submission
+            function handleAddItem(event) {
+                event.preventDefault();
+                const name = document.getElementById('newItemName').value;
+                const category = document.getElementById('newItemCategory').value;
+                const price = parseFloat(document.getElementById('newItemPrice').value).toFixed(2);
+                const desc = document.getElementById('newItemDesc').value || 'No description provided';
+                const tag = document.getElementById('newItemTag').value;
+
+                let badgeHTML = '<span class="text-muted">—</span>';
+                if (tag === 'Hot') badgeHTML = '<span class="badge bg-danger">Hot</span>';
+                else if (tag === 'Veg') badgeHTML = '<span class="badge bg-success">Veg</span>';
+                else if (tag === 'Popular') badgeHTML = '<span class="badge bg-primary">Popular</span>';
+
+                const tbody = document.querySelector('#menuTable tbody');
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-category', category);
+
+                const stockId = 'stock' + Date.now();
+
+                newRow.innerHTML = `
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=100&auto=format&fit=crop&q=60" class="item-img me-3" alt="${name}">
+                                        <div>
+                                            <div class="fw-bold">${name}</div>
+                                            <small class="text-muted">${desc}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">${category}</span></td>
+                                <td class="fw-bold">$${price}</td>
+                                <td>${badgeHTML}</td>
+                                <td>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" checked id="${stockId}">
+                                        <label class="form-check-label small" for="${stockId}">In Stock</label>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-pencil"></i> Edit</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
+                                </td>
+                            `;
+
+                tbody.prepend(newRow);
+
+                // Hide Modal and Reset Form
+                const modalElement = document.getElementById('addItemModal');
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                modal.hide();
+                document.getElementById('addItemForm').reset();
+            }
+    </script>
+    <!-- Customer Filter and Modal Script -->
+    <script>
+            // Search Filter
+            document.getElementById('customerSearch').addEventListener('keyup', function() {
+                const query = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#customersTable tbody tr');
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(query) ? '' : 'none';
+                });
+            });
+
+            // Tier Filter Tabs
+            function filterCustomers(tier, btnElement) {
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('btn-primary', 'active');
+                    btn.classList.add('btn-outline-secondary');
+                });
+                btnElement.classList.remove('btn-outline-secondary');
+                btnElement.classList.add('btn-primary', 'active');
+
+                const rows = document.querySelectorAll('#customersTable tbody tr');
+                rows.forEach(row => {
+                    if (tier === 'all' || row.getAttribute('data-tier') === tier) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            // View Profile Modal
+            function viewCustomer(name, email, phone, orders, spent, address, tier) {
+                const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.getElementById('modalAvatar').innerText = initials;
+                document.getElementById('modalCustomerName').innerText = name;
+                document.getElementById('modalEmail').innerText = email;
+                document.getElementById('modalPhone').innerText = phone;
+                document.getElementById('modalTotalOrders').innerText = orders;
+                document.getElementById('modalTotalSpent').innerText = spent;
+                document.getElementById('modalAddress').innerText = address;
+
+                const segmentBadge = document.getElementById('modalCustomerSegment');
+                segmentBadge.innerText = tier + ' Member';
+                if (tier === 'VIP') {
+                    segmentBadge.className = 'badge bg-warning text-dark mt-1';
+                } else if (tier === 'Regular') {
+                    segmentBadge.className = 'badge bg-info text-dark mt-1';
+                } else {
+                    segmentBadge.className = 'badge bg-secondary mt-1';
+                }
+
+                const modal = new bootstrap.Modal(document.getElementById('customerProfileModal'));
+                modal.show();
+            }
+
+            // Add Customer Form Handler
+            function handleAddCustomer(e) {
+                e.preventDefault();
+                const name = document.getElementById('newCustName').value;
+                const email = document.getElementById('newCustEmail').value;
+                const phone = document.getElementById('newCustPhone').value;
+                const address = document.getElementById('newCustAddress').value || 'No address provided';
+
+                const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+                const tbody = document.querySelector('#customersTable tbody');
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-tier', 'New');
+
+                newRow.innerHTML = `
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar bg-primary text-white me-3">${initials}</div>
+                                        <div>
+                                            <div class="fw-bold">${name}</div>
+                                            <small class="text-muted">Member since Aug 2026</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>${email}</div>
+                                    <small class="text-muted">${phone}</small>
+                                </td>
+                                <td class="fw-bold">0 orders</td>
+                                <td class="fw-bold text-success">$0.00</td>
+                                <td><span class="badge bg-secondary">New</span></td>
+                                <td><small class="text-muted">Never</small></td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-primary me-1" onclick="viewCustomer('${name}', '${email}', '${phone}', '0', '$0.00', '${address}', 'New')">View Profile</button>
+                                </td>
+                            `;
+
+                tbody.prepend(newRow);
+
+                const modalElement = document.getElementById('addCustomerModal');
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                modal.hide();
+                e.target.reset();
+            }
+    </script>
+    <!-- Setting Script -->
+    <script>
+            function saveSettings() {
+                const toastEl = document.getElementById('saveToast');
+                const toast = new bootstrap.Toast(toastEl);
+                toast.show();
+            }
+    </script>
+    <!--Landing Cart & Order Logic JS -->
+    <script>
+            let cart = [];
+            const deliveryFee = 3.99;
+
+            // Add item to cart
+            function addToCart(id, name, price) {
+                const existingItem = cart.find(item => item.id === id);
+                if (existingItem) {
+                    existingItem.qty += 1;
+                } else {
+                    cart.push({ id, name, price, qty: 1 });
+                }
+                updateCartUI();
+            }
+
+            // Change quantity
+            function updateQty(id, change) {
+                const item = cart.find(i => i.id === id);
+                if (item) {
+                    item.qty += change;
+                    if (item.qty <= 0) {
+                        cart = cart.filter(i => i.id !== id);
+                    }
+                }
+                updateCartUI();
+            }
+
+            // Update total prices and rendered markup
+            function updateCartUI() {
+                const container = document.getElementById('cartItemsContainer');
+                const cartCount = document.getElementById('cartCount');
+                const cartSubtotal = document.getElementById('cartSubtotal');
+                const cartTotal = document.getElementById('cartTotal');
+                const checkoutBtn = document.getElementById('checkoutBtn');
+
+                const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+                cartCount.innerText = totalItems;
+
+                if (cart.length === 0) {
+                    container.innerHTML = '<p class="text-center text-muted my-5">Your cart is empty. Add some delicious items from the menu!</p>';
+                    cartSubtotal.innerText = '$0.00';
+                    cartTotal.innerText = '$0.00';
+                    checkoutBtn.disabled = true;
+                    return;
+                }
+
+                checkoutBtn.disabled = false;
+                let subtotal = 0;
+                container.innerHTML = '';
+
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.qty;
+                    subtotal += itemTotal;
+
+                    container.innerHTML += `
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <div>
+                                <div class="fw-semibold">${item.name}</div>
+                                <div class="text-muted small">$${item.price.toFixed(2)} each</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="btn btn-sm btn-outline-secondary px-2" onclick="updateQty(${item.id}, -1)">-</button>
+                                <span class="fw-bold">${item.qty}</span>
+                                <button class="btn btn-sm btn-outline-secondary px-2" onclick="updateQty(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                const grandTotal = subtotal + deliveryFee;
+                cartSubtotal.innerText = `$${subtotal.toFixed(2)}`;
+                cartTotal.innerText = `$${grandTotal.toFixed(2)}`;
+            }
+
+            // Menu category filter
+            function filterMenu(category, btn) {
+                document.querySelectorAll('#menu .btn-group .btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const items = document.querySelectorAll('.menu-item');
+                items.forEach(item => {
+                    if (category === 'all' || item.getAttribute('data-category') === category) {
+                        item.style.display = '';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            }
+
+            // Open checkout modal
+            function openCheckoutModal() {
+                const cartOffcanvasEl = document.getElementById('cartOffcanvas');
+                const bsOffcanvas = bootstrap.Offcanvas.getInstance(cartOffcanvasEl);
+                if (bsOffcanvas) bsOffcanvas.hide();
+
+                const checkoutModal = new bootstrap.Modal(document.getElementById('checkoutModal'));
+                checkoutModal.show();
+            }
+
+            // Handle order placement & update live tracker
+            function placeOrder(e) {
+                e.preventDefault();
+                const checkoutModalEl = document.getElementById('checkoutModal');
+                const bsModal = bootstrap.Modal.getInstance(checkoutModalEl);
+                bsModal.hide();
+
+                // Generate order ID
+                const randomId = '#PH-' + Math.floor(1000 + Math.random() * 9000);
+
+                // Update order tracker
+                document.getElementById('trackerId').innerText = randomId;
+                document.getElementById('trackerStatus').innerText = 'In Kitchen';
+                document.getElementById('trackerStatus').className = 'badge bg-warning text-dark';
+                document.getElementById('trackerProgress').style.width = '35%';
+
+                // Clear Cart
+                cart = [];
+                updateCartUI();
+
+                // Smooth scroll to tracker
+                document.getElementById('tracker').scrollIntoView({ behavior: 'smooth' });
+            }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

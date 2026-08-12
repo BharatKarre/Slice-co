@@ -1,0 +1,72 @@
+﻿@using FirstMVCWebApp.Dtos
+@model UserDto;
+<div>
+    @if (ViewBag.SuccessMessage != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @ViewBag.SuccessMessage
+        </div>
+    }
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+</div>
+<form class="container vh-100 d-flex justify-content-center align-items-center" asp-action="LoginUser" method="post">
+
+    <div class="card shadow p-4" style="max-width: 400px; width:100%;">
+        <h3 class="text-center mb-4">Login</h3>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label for="email" class="form-label">Email ID</label>
+            <input type="email"
+                   class="form-control"
+                   id="email"
+                   name="email"
+                   asp-for="Email"
+                   placeholder="Enter your email"
+                   required>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+
+            <div class="input-group">
+                <input type="password"
+                       class="form-control"
+                       id="password"
+                       name="password"
+                       asp-for="Password"
+                       placeholder="Enter your password"
+                       required>
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        id="togglePassword">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Login Button -->
+        <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-primary">
+                Login
+            </button>
+        </div>
+
+        <!-- New User Registration Link -->
+        <div class="text-center pt-2">
+            <span class="text-muted">New user?</span>
+            @* 1 way by using href attribute *@
+            @* <a href="/Auth/Register" class="text-decoration-none fw-semibold">Register here</a> *@
+            @* 2 way by asp-action attribute *@
+            <a asp-action="Register" class="text-decoration-none fw-semibold">Register here</a>
+        </div>
+
+    </div>
+</form>
