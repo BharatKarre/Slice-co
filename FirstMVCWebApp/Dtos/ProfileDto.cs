@@ -18,5 +18,21 @@
         public DateTime CreatedAt { get; set; } 
         public DateTime UpdatedAt { get; set; } 
         public string? Remarks { get; set; }
+        public List<AddressDto> Addresses { get; set; } = new List<AddressDto>();
+        public AddressDto? SelectedAddress { get; set; }
+    }
+
+    public class AddressDto
+    {
+        public int id { get; set; }
+        public int UserId { get; set; }
+        public string? Address1 { get; set; }
+        public string? Address2 { get; set; }
+        public string? City { get; set; }
+        public int ZipCode { get; set; }
+        public bool Active { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+        public string? Remarks { get; set; }
     }
 }

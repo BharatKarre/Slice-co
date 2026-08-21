@@ -28,6 +28,8 @@
         </div>
     </div>
 
+@* Server-driven edit modal — no client JS needed to populate fields. *@
+
     <div class="row g-4">
 
         <!-- Sidebar / Avatar Card -->
@@ -138,27 +140,25 @@
                             </div>
 
                             <div class="list-group mb-3">
-                                <div class="list-group-item d-flex justify-content-between align-items-center p-3">
-                                    <div>
-                                        <div class="fw-bold mb-1">Home <span class="badge bg-primary ms-1">Default</span></div>
-                                        <div class="text-muted small">742 Evergreen Terrace, Springfield, IL 62704</div>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                        <button class="btn btn-sm btn-light border"><i class="bi bi-pencil"></i></button>
-                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                                    </div>
-                                </div>
-
-                                <div class="list-group-item d-flex justify-content-between align-items-center p-3">
-                                    <div>
-                                        <div class="fw-bold mb-1">Work</div>
-                                        <div class="text-muted small">100 Industrial Parkway, Suite 400, Springfield, IL 62701</div>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                        <button class="btn btn-sm btn-light border"><i class="bi bi-pencil"></i></button>
-                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                                    </div>
-                                </div>
+                                @if(Model.Addresses != null && Model.Addresses.Any())
+                                {
+                                    @foreach (var address in Model.Addresses)
+                                    {
+                                        <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                                            <div>
+                                                <div class="fw-bold mb-1">@address.Address1 <span class="badge bg-primary ms-1">@if (address.Address1?.ToUpper() == "HOME") { <text>Default</text> }</span></div>
+                                                <div class="text-muted small">@address.Address2, @address.City, @address.ZipCode</div>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <a class="btn btn-sm btn-light border" asp-controller="Auth" asp-action="Profile" asp-route-userId="@Model.id" asp-route-editAddressId="@address.id"><i class="bi bi-pencil"></i></a>
+                                                <form asp-controller="Auth" asp-action="DeleteAddress" method="post" onsubmit="return confirm('Delete this address?');">
+                                                    <input type="hidden" name="id" value="@address.id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    }
+                                }
                             </div>
                         </div>
 
@@ -212,33 +212,96 @@
                 <h5 class="modal-title fw-bold">Add Delivery Address</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label text-muted small fw-semibold">Address Label</label>
-                    <input type="text" class="form-control" placeholder="e.g., Home, Work, Gym">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label text-muted small fw-semibold">Street Address</label>
-                    <input type="text" class="form-control" placeholder="123 Main St...">
-                </div>
-                <div class="row g-3">
-                    <div class="col-6">
-                        <label class="form-label text-muted small fw-semibold">City</label>
-                        <input type="text" class="form-control">
+            <form asp-controller="Auth" asp-action="SaveAddress" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="UserId" value="@Model.id" />
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-semibold">Address Label</label>
+                        <input type="text" class="form-control" name="Address1" placeholder="e.g., Home, Work, Gym">
                     </div>
-                    <div class="col-6">
-                        <label class="form-label text-muted small fw-semibold">ZIP Code</label>
-                        <input type="text" class="form-control">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-semibold">Street Address</label>
+                        <input type="text" class="form-control" name="Address2" placeholder="123 Main St...">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label text-muted small fw-semibold">City</label>
+                            <input type="text" class="form-control" name="City">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-muted small fw-semibold">ZIP Code</label>
+                            <input type="text" class="form-control" name="ZipCode">
+                        </div>
+                    </div>
+                    <div class="mb-3 mt-3">
+                        <label class="form-label text-muted small fw-semibold">Notes / Remarks</label>
+                        <textarea class="form-control" name="Remarks" rows="2" placeholder="e.g., Leave at door"></textarea>
                     </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="showToast('New address saved!')">Save Address</button>
-            </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Address</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+
+<!-- Edit Address Modal (server-populated) -->
+@{
+    var showEdit = Model.SelectedAddress != null;
+    var modalClass = "modal fade" + (showEdit ? " show" : "");
+    var modalStyle = showEdit ? "display:block;" : "";
+}
+<div class="@modalClass" id="editAddressModal" tabindex="-1" aria-hidden="true" style="@modalStyle">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Edit Delivery Address</h5>
+                @* Server-rendered modal isn't managed by Bootstrap JS when opened server-side; make the close control navigate back to the profile (no editAddressId) so the modal will close. *@
+                <a class="btn-close" href="@Url.Action("Profile", "Auth", new { userId = Model.id })" aria-label="Close"></a>
+            </div>
+            <form asp-controller="Auth" asp-action="EditAddress" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="UserId" value="@Model.SelectedAddress?.UserId ?? Model.id" />
+                    <input type="hidden" name="id" value="@Model.SelectedAddress?.id" />
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-semibold">Address Label</label>
+                        <input type="text" class="form-control" name="Address1" value="@Model.SelectedAddress?.Address1" placeholder="e.g., Home, Work, Gym">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-semibold">Street Address</label>
+                        <input type="text" class="form-control" name="Address2" value="@Model.SelectedAddress?.Address2" placeholder="123 Main St...">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label text-muted small fw-semibold">City</label>
+                            <input type="text" class="form-control" name="City" value="@Model.SelectedAddress?.City">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-muted small fw-semibold">ZIP Code</label>
+                            <input type="text" class="form-control" name="ZipCode" value="@Model.SelectedAddress?.ZipCode">
+                        </div>
+                    </div>
+                    <div class="mb-3 mt-3">
+                        <label class="form-label text-muted small fw-semibold">Notes / Remarks</label>
+                        <textarea class="form-control" name="Remarks" rows="2" placeholder="e.g., Leave at door">@Model.SelectedAddress?.Remarks</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-light border" href="@Url.Action("Profile", "Auth", new { userId = Model.id })">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Edit Address</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@if (Model.SelectedAddress != null)
+{
+    <div class="modal-backdrop fade show"></div>
+}
 
 <!-- Success Toast Notification -->
 <div class="toast-container position-fixed bottom-0 end-0 p-3">

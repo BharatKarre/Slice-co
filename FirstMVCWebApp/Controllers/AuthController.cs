@@ -1,10 +1,8 @@
 ﻿using FirstMVCWebApp.Data;
 using FirstMVCWebApp.Dtos;
 using FirstMVCWebApp.Models;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Net.Sockets;
 
 namespace FirstMVCWebApp.Controllers
 {
@@ -30,11 +28,11 @@ namespace FirstMVCWebApp.Controllers
         }
         public async Task<IActionResult> CreateUser(UserDto userDto)
         {
-            if(string.IsNullOrEmpty(userDto.Email))
+            if (string.IsNullOrEmpty(userDto.Email))
             {
                 ViewBag.ErrorMessage = "Email is required.";
             }
-            if(string.IsNullOrEmpty(userDto.Password))
+            if (string.IsNullOrEmpty(userDto.Password))
             {
                 ViewBag.ErrorMessage = "Password is required.";
             }
@@ -44,7 +42,7 @@ namespace FirstMVCWebApp.Controllers
             }
             if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
             {
-               return View("Register");
+                return View("Register");
             }
             var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == userDto.Email);
             if (existingUser == null)
@@ -95,17 +93,17 @@ namespace FirstMVCWebApp.Controllers
                 if (string.IsNullOrEmpty(token))
                     throw new InvalidOperationException("Error occured while generating token.");
 
-                Response.Cookies.Append("jwk_token", token, new CookieOptions 
-                { 
+                Response.Cookies.Append("jwk_token", token, new CookieOptions
+                {
                     HttpOnly = true,
                     Secure = true,
                     SameSite = SameSiteMode.Strict,
                     Expires = DateTime.UtcNow.AddMinutes(30)
                 });
                 TempData["LoginSuccess"] = "User Logged In Successfully.";
-                if (userExists.Admin == true) 
+                if (userExists.Admin == true)
                 {
-                    return RedirectToAction("Home", "Dashboard"); 
+                    return RedirectToAction("Home", "Dashboard");
                 }
                 else
                 {
@@ -124,7 +122,7 @@ namespace FirstMVCWebApp.Controllers
                         UpdatedAt = userExists.UpdatedAt,
                         Remarks = userExists.Remarks
                     };
-                    return RedirectToAction("Landing", "Dashboard", userDtoForRedirect); 
+                    return RedirectToAction("Landing", "Dashboard", userDtoForRedirect);
                 }
 
             }
@@ -144,7 +142,7 @@ namespace FirstMVCWebApp.Controllers
             return RedirectToAction("Login");
         }
 
-        public async Task<IActionResult> Profile(int userId)
+        public async Task<IActionResult> Profile(int userId, int? editAddressId)
         {
             // Implementation for displaying user profile
             var userExists = await _context.Users.FirstOrDefaultAsync(u => u.id == userId);
@@ -152,6 +150,23 @@ namespace FirstMVCWebApp.Controllers
             {
                 return NotFound();
             }
+            var userAddresses = await _context.Addresses.Where(a => a.UserId == userId).ToListAsync();
+
+            // Map addresses to DTOs
+            var addressDtos = userAddresses.Select(a => new AddressDto
+            {
+                id = a.id,
+                UserId = a.UserId,
+                Address1 = a.Address1,
+                Address2 = a.Address2,
+                City = a.City,
+                ZipCode = a.ZipCode,
+                Remarks = a.Remarks,
+                Active = a.Active,
+                CreatedAt = a.CreatedAt,
+                UpdatedAt = a.UpdatedAt
+            }).ToList();
+
             ProfileDto profileDtoForRedirect = new ProfileDto
             {
                 id = userExists.id,
@@ -169,8 +184,19 @@ namespace FirstMVCWebApp.Controllers
                 JoinedDate = userExists.CreatedAt.ToString("MMM yyyy"),
                 TotalOrders = 0,
                 TotalSpent = 0,
-                LastOrdered = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm")
+                LastOrdered = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm"),
+                Addresses = addressDtos
             };
+
+            if (editAddressId.HasValue)
+            {
+                var toEdit = addressDtos.FirstOrDefault(a => a.id == editAddressId.Value);
+                if (toEdit != null)
+                {
+                    profileDtoForRedirect.SelectedAddress = toEdit;
+                }
+            }
+
             return View("Profile", profileDtoForRedirect);
         }
 
@@ -190,6 +216,65 @@ namespace FirstMVCWebApp.Controllers
             _context.Update(userExists);
             await _context.SaveChangesAsync();
             return RedirectToAction("Profile", new { userId = profileDto.id });
+        }
+
+        //[HttpPost]
+        public async Task<IActionResult> SaveAddress(Dtos.AddressDto addressDto)
+        {
+            if (addressDto == null)
+                return BadRequest();
+            // Map DTO to model
+            var addressModel = new AddressModel
+            {
+                UserId = addressDto.UserId,
+                Address1 = addressDto.Address1,
+                Address2 = addressDto.Address2,
+                City = addressDto.City,
+                ZipCode = addressDto.ZipCode,
+                Remarks = addressDto.Remarks,
+                Active = true,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            _context.Addresses.Add(addressModel);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Profile", new { userId = addressDto.UserId });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditAddress(Dtos.AddressDto addressDto)
+        {
+            if (addressDto == null)
+                return BadRequest();
+
+            var existing = await _context.Addresses.FirstOrDefaultAsync(a => a.id == addressDto.id);
+            if (existing == null)
+                return NotFound();
+
+            existing.Address1 = addressDto.Address1;
+            existing.Address2 = addressDto.Address2;
+            existing.City = addressDto.City;
+            existing.ZipCode = addressDto.ZipCode;
+            existing.Remarks = addressDto.Remarks;
+            existing.UpdatedAt = DateTime.UtcNow;
+
+            _context.Addresses.Update(existing);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Profile", new { userId = addressDto.UserId });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteAddress(int id)
+        {
+            var existing = await _context.Addresses.FirstOrDefaultAsync(a => a.id == id);
+            if (existing == null) return NotFound();
+
+            _context.Addresses.Remove(existing);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Profile", new { userId = existing.UserId });
         }
 
         public async Task<IActionResult> SaveSecurity(ProfileDto profileDto)
