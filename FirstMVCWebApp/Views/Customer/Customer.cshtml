@@ -1,5 +1,5 @@
 ﻿@using FirstMVCWebApp.Dtos
-@model List<CustomerDto>
+@model CustomerDto
 
 @* layout provides the main column and sidebar; page renders inside layout's main *@
 
@@ -21,7 +21,7 @@
                 </div>
                 <div>
                     <h6 class="text-muted mb-1">Total Customers</h6>
-                    <h3 class="mb-0 fw-bold">1,248</h3>
+                    <h3 class="mb-0 fw-bold">@Model.summary.TotalCustomers</h3>
                 </div>
             </div>
         </div>
@@ -35,7 +35,7 @@
                 </div>
                 <div>
                     <h6 class="text-muted mb-1">Active This Month</h6>
-                    <h3 class="mb-0 fw-bold">382</h3>
+                    <h3 class="mb-0 fw-bold">@Model.summary.ActiveThisMonth</h3>
                 </div>
             </div>
         </div>
@@ -49,7 +49,7 @@
                 </div>
                 <div>
                     <h6 class="text-muted mb-1">VIP Members</h6>
-                    <h3 class="mb-0 fw-bold">64</h3>
+                    <h3 class="mb-0 fw-bold">@Model.summary.VipMembers</h3>
                 </div>
             </div>
         </div>
@@ -63,7 +63,7 @@
                 </div>
                 <div>
                     <h6 class="text-muted mb-1">Avg. Lifetime Spend</h6>
-                    <h3 class="mb-0 fw-bold">$185.20</h3>
+                    <h3 class="mb-0 fw-bold">$@Model.summary.AvgSpend.ToString("0.00")</h3>
                 </div>
             </div>
         </div>
@@ -104,9 +104,9 @@
                 </tr>
             </thead>
             <tbody>
-                @if(Model.Count > 0)
+                @if(Model?.customerList != null && Model.customerList.Count > 0)
                 {
-                    foreach (var customer in Model)
+                    foreach (var customer in Model.customerList)
                     {
                         <tr data-tier="VIP">
                             <td>
@@ -132,95 +132,6 @@
                         </tr>
                     }
                 }
-                
-                @* <tr data-tier="Regular">
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <div class="avatar bg-success text-white me-3">SP</div>
-                            <div>
-                                <div class="fw-bold">Sarah Parker</div>
-                                <small class="text-muted">Member since Mar 2025</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <div>sarah.p@example.com</div>
-                        <small class="text-muted">+1 555-0143</small>
-                    </td>
-                    <td class="fw-bold">12 orders</td>
-                    <td class="fw-bold text-success">$248.00</td>
-                    <td><span class="badge bg-info text-dark">Regular</span></td>
-                    <td><small class="text-muted">Today, 06:30 PM</small></td>
-                    <td class="text-end">
-                        <button class="btn btn-sm btn-outline-primary me-1" onclick="viewCustomer('Sarah Parker', 'sarah.p@example.com', '+1 555-0143', '12', '$248.00', '104 Main Street, Apt 4B', 'Regular')">View Profile</button>
-                    </td>
-                </tr>
-                <tr data-tier="New">
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <div class="avatar bg-secondary text-white me-3">MM</div>
-                            <div>
-                                <div class="fw-bold">Mike Miller</div>
-                                <small class="text-muted">Member since Feb 2026</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <div>mike.m@example.com</div>
-                        <small class="text-muted">+1 555-0188</small>
-                    </td>
-                    <td class="fw-bold">1 order</td>
-                    <td class="fw-bold text-success">$28.99</td>
-                    <td><span class="badge bg-secondary">New</span></td>
-                    <td><small class="text-muted">Today, 06:15 PM</small></td>
-                    <td class="text-end">
-                        <button class="btn btn-sm btn-outline-primary me-1" onclick="viewCustomer('Mike Miller', 'mike.m@example.com', '+1 555-0188', '1', '$28.99', '88 Pine Road, Chicago', 'New')">View Profile</button>
-                    </td>
-                </tr>
-                <tr data-tier="VIP">
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <div class="avatar bg-danger text-white me-3">EW</div>
-                            <div>
-                                <div class="fw-bold">Emma Watson</div>
-                                <small class="text-muted">Member since Nov 2024</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <div>emma.w@example.com</div>
-                        <small class="text-muted">+1 555-0122</small>
-                    </td>
-                    <td class="fw-bold">31 orders</td>
-                    <td class="fw-bold text-success">$680.15</td>
-                    <td><span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i> VIP</span></td>
-                    <td><small class="text-muted">Today, 05:50 PM</small></td>
-                    <td class="text-end">
-                        <button class="btn btn-sm btn-outline-primary me-1" onclick="viewCustomer('Emma Watson', 'emma.w@example.com', '+1 555-0122', '31', '$680.15', '12 Baker Street, London', 'VIP')">View Profile</button>
-                    </td>
-                </tr>
-                <tr data-tier="Regular">
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <div class="avatar bg-dark text-white me-3">DS</div>
-                            <div>
-                                <div class="fw-bold">David Smith</div>
-                                <small class="text-muted">Member since Aug 2025</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <div>david.s@example.com</div>
-                        <small class="text-muted">+1 555-0177</small>
-                    </td>
-                    <td class="fw-bold">8 orders</td>
-                    <td class="fw-bold text-success">$172.50</td>
-                    <td><span class="badge bg-info text-dark">Regular</span></td>
-                    <td><small class="text-muted">Yesterday</small></td>
-                    <td class="text-end">
-                        <button class="btn btn-sm btn-outline-primary me-1" onclick="viewCustomer('David Smith', 'david.s@example.com', '+1 555-0177', '8', '$172.50', '55 Elm Boulevard, Austin', 'Regular')">View Profile</button>
-                    </td>
-                </tr> *@
             </tbody>
         </table>
     </div>

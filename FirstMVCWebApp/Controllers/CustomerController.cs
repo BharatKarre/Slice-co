@@ -11,12 +11,14 @@ namespace FirstMVCWebApp.Controllers
         public IActionResult Customer()
         {
             var userList = _context.Users.ToList();
-            List<CustomerDto> customerList = new List<CustomerDto>();
-            if(userList.Count > 0)
+            CustomerDto customerList = new CustomerDto();
+            customerList.customerList = new List<CustomerDetailDto>();
+            customerList.summary = new CustomerSummaryDto();    
+            if (userList.Count > 0)
             {
                 foreach (var user in userList) 
                 {
-                    var customer = new CustomerDto
+                    var customer = new CustomerDetailDto
                     {
                         id = user.id,
                         FirstName = user.FirstName,
@@ -36,7 +38,18 @@ namespace FirstMVCWebApp.Controllers
                         //TotalSpent = _context.Orders.Where(o => o.UserId == user.id).Sum(o => o.TotalAmount),
                         //LastOrdered = _context.Orders.Where(o => o.UserId == user.id).OrderByDescending(o => o.OrderDate).Select(o => o.OrderDate).FirstOrDefault()
                     };
-                    customerList.Add(customer);
+                    var Summary = new CustomerSummaryDto
+                    {
+                        TotalCustomers = userList.Count,
+                        ActiveThisMonth = userList.Count(u => u.Active && u.CreatedAt.Month == DateTime.UtcNow.Month && u.CreatedAt.Year == DateTime.UtcNow.Year),
+                        VipMembers = userList.Count,
+                        AvgSpend = userList.Count
+                        //VipMembers = userList.Count(u => u.TotalSpent > 1000), 
+                        //AvgSpend = userList.Average(u => u.TotalSpent)
+                    };
+                    customerList.customerList.Add(customer);
+                    customerList.summary = Summary;
+
                 }
             }
             return View(customerList);
