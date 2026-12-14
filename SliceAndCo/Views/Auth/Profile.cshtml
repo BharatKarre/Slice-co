@@ -1,0 +1,373 @@
+@using SliceAndCo.Dtos
+@model ProfileDto;
+@{
+    ViewData["Title"] = "My account";
+}
+
+<!-- Header Navigation -->
+<nav class="profile-nav py-2">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+        <a asp-controller="Auth" asp-action="BacktoLanding" asp-route-id="@Model.id" class="brand-lockup text-decoration-none">
+            <span class="brand-mark">🍕</span>
+            <span>
+                <span class="brand-name">Slice &amp; Co.</span>
+                <span class="brand-sub">Wood-fired pizzeria</span>
+            </span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small d-none d-md-inline">Welcome back, <strong class="text-dark" id="navUserName">@Model.UserName</strong></span>
+            <a class="btn btn-sm btn-soft" asp-controller="Auth" asp-action="BacktoLanding" asp-route-id="@Model.id">
+                <i class="bi bi-arrow-return-left me-1"></i> Back to menu
+            </a>
+            <a class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex" asp-controller="Auth" asp-action="LogoutUser">
+                <i class="bi bi-box-arrow-right me-1"></i> Sign out
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Profile Container -->
+<div class="container py-4 py-lg-5">
+
+    <!-- Page Title & Actions -->
+    <div class="page-header">
+        <div>
+            <div class="page-eyebrow"><i class="bi bi-person-circle"></i> Your account</div>
+            <h1 class="page-title">Account &amp; profile</h1>
+            <p class="page-subtitle">Manage your personal details, delivery addresses and security settings.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Sidebar / Avatar Card -->
+        <div class="col-12 col-lg-4">
+            <div class="panel text-center p-4 mb-4">
+                <div class="profile-avatar-wrapper mb-3">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80" id="avatarPreview" class="profile-avatar" alt="User Profile">
+                    <label for="avatarInput" class="avatar-upload-btn" title="Change Avatar">
+                        <i class="bi bi-camera-fill"></i>
+                    </label>
+                    <input type="file" id="avatarInput" accept="image/*" class="d-none" onchange="previewAvatar(event)">
+                </div>
+
+                <h5 class="fw-bold mb-1" id="profileCardName">@Model.FirstName @Model.LastName</h5>
+                <p class="text-muted small mb-3">@Model.Email</p>
+
+                <div class="d-flex justify-content-center flex-wrap gap-2 mb-3">
+                    <span class="badge tag-popular"><i class="bi bi-star-fill me-1"></i> VIP tier</span>
+                    <span class="badge tag-veg"><i class="bi bi-patch-check-fill me-1"></i> Verified account</span>
+                </div>
+
+                <div class="border-top pt-3 text-start">
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Total orders</span>
+                        <strong class="text-dark">@Model.TotalOrders orders</strong>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>Member since</span>
+                        <strong class="text-dark">@Model.JoinedDate</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loyalty Status Card -->
+            <div class="loyalty-card">
+                <div class="d-flex justify-content-between align-items-center mb-2 position-relative">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-award-fill me-2 text-warning"></i>Slice Rewards</h6>
+                    <span class="badge bg-light text-primary">350 pts</span>
+                </div>
+                <p class="small mb-3 position-relative">You are 150 points away from a <strong class="text-white">FREE Large Pepperoni Pizza</strong>!</p>
+                <div class="loyalty-progress position-relative">
+                    <div role="progressbar" style="width: 70%;" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Content Area -->
+        <div class="col-12 col-lg-8">
+
+            <!-- Account Tabs -->
+            <div class="panel">
+                <div class="panel-header pb-0 border-0">
+                    <ul class="nav nav-tabs" id="profileTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal-pane" type="button" role="tab">
+                                <i class="bi bi-person me-1"></i> Personal info
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="address-tab" data-bs-toggle="tab" data-bs-target="#address-pane" type="button" role="tab">
+                                <i class="bi bi-geo-alt me-1"></i> Saved addresses
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security-pane" type="button" role="tab">
+                                <i class="bi bi-shield-lock me-1"></i> Security &amp; password
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="panel-body">
+                    <div class="tab-content" id="profileTabsContent">
+
+                        <!-- Tab 1: Personal Info -->
+                        <div class="tab-pane fade show active" id="personal-pane" role="tabpanel">
+                            <form asp-controller="Auth" asp-action="SaveProfile" method="post" id="personalInfoForm">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" asp-for="id" />
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">First name</label>
+                                        <input type="text" class="form-control" id="firstNameInput" name="FirstName" asp-for="FirstName" value="@Model.FirstName" required>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Last name</label>
+                                        <input type="text" class="form-control" id="lastNameInput" name="LastName" asp-for="LastName" value="@Model.LastName" required>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Email address</label>
+                                        <input type="email" class="form-control" id="emailInput" name="Email" asp-for="Email" value="@Model.Email" required disabled>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Phone number</label>
+                                        <input type="tel" class="form-control" id="phoneInput" name="Phone" asp-for="Phone" value="@Model.Phone" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Special order notes / dietary preferences</label>
+                                        <textarea class="form-control" rows="3" name="Remarks" asp-for="Remarks" placeholder="e.g., Extra marinara sauce, allergic to peanuts, leave pizza at front door...">@Model.Remarks</textarea>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end mt-4">
+                                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i> Save profile</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Tab 2: Saved Addresses -->
+                        <div class="tab-pane fade" id="address-pane" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6 class="fw-bold mb-0">Delivery locations</h6>
+                                    <small class="text-muted">Where should we bring your pizza?</small>
+                                </div>
+                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                                    <i class="bi bi-plus-lg me-1"></i> Add new address
+                                </button>
+                            </div>
+
+                            <div class="mb-3">
+                                @if (Model.Addresses != null && Model.Addresses.Any())
+                                {
+                                    @foreach (var address in Model.Addresses)
+                                    {
+                                        <div class="address-item">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <div class="address-icon"><i class="bi bi-geo-alt-fill"></i></div>
+                                                <div>
+                                                    <div class="address-label mb-1">
+                                                        @address.Address1
+                                                        @if (address.Address1?.ToUpper() == "HOME")
+                                                        {
+                                                            <span class="badge tag-popular ms-1">Default</span>
+                                                        }
+                                                    </div>
+                                                    <div class="address-line">@address.Address2, @address.City, @address.ZipCode</div>
+                                                    @if (!string.IsNullOrWhiteSpace(address.Remarks))
+                                                    {
+                                                        <div class="address-line fst-italic mt-1"><i class="bi bi-chat-left-text me-1"></i>@address.Remarks</div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="d-flex gap-2 flex-shrink-0">
+                                                <a class="icon-btn" title="Edit address" asp-controller="Auth" asp-action="Profile" asp-route-userId="@Model.id" asp-route-editAddressId="@address.id">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form asp-controller="Auth" asp-action="DeleteAddress" method="post" onsubmit="return confirm('Delete this address?');">
+                                                    <input type="hidden" name="id" value="@address.id" />
+                                                    <button type="submit" class="icon-btn danger" title="Delete address"><i class="bi bi-trash"></i></button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="text-center text-muted py-4 border rounded-3">
+                                        <i class="bi bi-geo-alt fs-3 d-block mb-2"></i>
+                                        No saved addresses yet. Add one to check out faster.
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Security & Password -->
+                        <div class="tab-pane fade" id="security-pane" role="tabpanel">
+                            <form asp-controller="Auth" asp-action="SaveSecurity" method="post">
+                                <input type="hidden" asp-for="id" />
+                                <h6 class="fw-bold mb-3">Change password</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">Current password</label>
+                                    <input type="password" class="form-control" required placeholder="••••••••" value="@Model.Password">
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">New password</label>
+                                        <input type="password" class="form-control" id="newPassword" name="Password" asp-for="Password" required placeholder="Minimum 8 characters">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Confirm new password</label>
+                                        <input type="password" class="form-control" id="confirmPassword" name="ConfirmPassword" required placeholder="Re-enter new password">
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+                                <h6 class="fw-bold mb-3">Two-factor authentication</h6>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="2faSwitch" checked>
+                                    <label class="form-check-label fw-semibold" for="2faSwitch">Require SMS code at sign in</label>
+                                    <div class="text-muted small">Protect your payment methods and order history with two-step login.</div>
+                                </div>
+
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-shield-check me-1"></i> Update security settings</button>
+                                </div>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Add Address Modal -->
+<div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add delivery address</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Auth" asp-action="SaveAddress" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="UserId" value="@Model.id" />
+                    <div class="mb-3">
+                        <label class="form-label">Address label</label>
+                        <input type="text" class="form-control" name="Address1" placeholder="e.g., Home, Work, Gym">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Street address</label>
+                        <input type="text" class="form-control" name="Address2" placeholder="123 Main St...">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-control" name="City">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">ZIP code</label>
+                            <input type="text" class="form-control" name="ZipCode">
+                        </div>
+                    </div>
+                    <div class="mb-0 mt-3">
+                        <label class="form-label">Notes / remarks</label>
+                        <textarea class="form-control" name="Remarks" rows="2" placeholder="e.g., Leave at door"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save address</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Address Modal (server-populated) -->
+@{
+    var showEdit = Model.SelectedAddress != null;
+    var modalClass = "modal fade" + (showEdit ? " show" : "");
+    var modalStyle = showEdit ? "display:block;" : "";
+}
+<div class="@modalClass" id="editAddressModal" tabindex="-1" aria-hidden="true" style="@modalStyle">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit delivery address</h5>
+                @* Server-rendered modal isn't managed by Bootstrap JS when opened server-side; make the close control navigate back to the profile (no editAddressId) so the modal will close. *@
+                <a class="btn-close" href="@Url.Action("Profile", "Auth", new { userId = Model.id })" aria-label="Close"></a>
+            </div>
+            <form asp-controller="Auth" asp-action="EditAddress" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="UserId" value="@(Model.SelectedAddress?.UserId ?? Model.id)" />
+                    <input type="hidden" name="id" value="@Model.SelectedAddress?.id" />
+                    <div class="mb-3">
+                        <label class="form-label">Address label</label>
+                        <input type="text" class="form-control" name="Address1" value="@Model.SelectedAddress?.Address1" placeholder="e.g., Home, Work, Gym">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Street address</label>
+                        <input type="text" class="form-control" name="Address2" value="@Model.SelectedAddress?.Address2" placeholder="123 Main St...">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-control" name="City" value="@Model.SelectedAddress?.City">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">ZIP code</label>
+                            <input type="text" class="form-control" name="ZipCode" value="@Model.SelectedAddress?.ZipCode">
+                        </div>
+                    </div>
+                    <div class="mb-0 mt-3">
+                        <label class="form-label">Notes / remarks</label>
+                        <textarea class="form-control" name="Remarks" rows="2" placeholder="e.g., Leave at door">@Model.SelectedAddress?.Remarks</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-soft" href="@Url.Action("Profile", "Auth", new { userId = Model.id })">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Edit address</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@if (Model.SelectedAddress != null)
+{
+    <div class="modal-backdrop fade show"></div>
+}
+
+<!-- Success Toast Notification -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="saveToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+                <i class="bi bi-check-circle-fill me-2"></i> Changes saved successfully!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.previewAvatar = function (event) {
+            const input = event && event.target;
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const preview = document.getElementById('avatarPreview');
+                if (preview) preview.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+    </script>
+}

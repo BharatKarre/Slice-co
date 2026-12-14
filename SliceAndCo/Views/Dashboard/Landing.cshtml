@@ -1,0 +1,437 @@
+@using SliceAndCo.Dtos
+@model UserDto;
+@{
+    ViewData["Title"] = "Order online";
+}
+
+<!-- Navigation -->
+<nav class="landing-nav py-2">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-4">
+            <a href="#menu" class="brand-lockup text-decoration-none">
+                <span class="brand-mark">🍕</span>
+                <span>
+                    <span class="brand-name">Slice &amp; Co.</span>
+                    <span class="brand-sub">Wood-fired pizzeria</span>
+                </span>
+            </a>
+            <div class="d-none d-lg-flex align-items-center gap-1">
+                <a class="nav-link active" href="#menu">Menu</a>
+                <a class="nav-link" href="#tracker">Order status</a>
+                <a class="nav-link" asp-route-userId="@(Model?.id ?? 0)" asp-controller="Auth" asp-action="Profile">My profile</a>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-sm btn-soft d-none d-sm-inline-flex" asp-controller="Auth" asp-action="LogoutUser">
+                <i class="bi bi-box-arrow-right me-1"></i> Sign out
+            </a>
+            <button class="btn btn-primary cart-button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
+                <i class="bi bi-bag me-1"></i> My cart
+                <span class="badge bg-danger rounded-circle cart-badge" id="cartCount">0</span>
+            </button>
+        </div>
+    </div>
+    <div class="container d-lg-none pt-2">
+        <div class="d-flex gap-1 overflow-auto">
+            <a class="nav-link" href="#menu">Menu</a>
+            <a class="nav-link" href="#tracker">Order status</a>
+            <a class="nav-link" asp-route-userId="@(Model?.id ?? 0)" asp-controller="Auth" asp-action="Profile">My profile</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <span class="hero-eyebrow">🔥 Wood-fired · Hand-stretched</span>
+            <h1 class="hero-title">Hot, fresh pizza<br /><em>delivered fast.</em></h1>
+            <p class="hero-text">Handcrafted dough, slow-simmered tomato sauce and 100% real mozzarella — baked in 90 seconds and sent straight to your door.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#menu" class="btn btn-gold btn-lg">Order online now <i class="bi bi-arrow-down-right ms-1"></i></a>
+                <a href="#tracker" class="btn btn-outline-light btn-lg">Track my order</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong>4.9/5</strong>
+                    <span>Guest rating</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>~30 min</strong>
+                    <span>Average delivery</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>Fresh daily</strong>
+                    <span>Dough, never frozen</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Why Slice & Co. -->
+<section class="feature-strip">
+    <div class="container">
+        <div class="row g-0">
+            <div class="col-12 col-md-4">
+                <div class="feature-item pe-md-4">
+                    <div class="feature-icon"><i class="bi bi-egg-fried"></i></div>
+                    <div>
+                        <h6>Dough made today</h6>
+                        <p>Slow-proofed for 48 hours, stretched by hand every morning.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="feature-item px-md-4">
+                    <div class="feature-icon"><i class="bi bi-fire"></i></div>
+                    <div>
+                        <h6>Wood-fired flavour</h6>
+                        <p>A 400°C stone oven gives every slice its blistered, smoky crust.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="feature-item ps-md-4">
+                    <div class="feature-icon"><i class="bi bi-bicycle"></i></div>
+                    <div>
+                        <h6>Hot to your door</h6>
+                        <p>Insulated delivery bags keep your pizza oven-hot all the way home.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Menu -->
+<section class="landing-section" id="menu">
+    <div class="container">
+        <div class="row align-items-end justify-content-between g-3 mb-4">
+            <div class="col-lg-7">
+                <div class="section-eyebrow">Fresh from the oven</div>
+                <h2 class="section-title">Our menu</h2>
+                <p class="section-subtitle">Pick a favourite or mix it up — every pie is stretched and baked to order.</p>
+            </div>
+            <div class="col-lg-5">
+                <div class="d-flex gap-2 justify-content-lg-end overflow-auto" id="menuFilters">
+                    <button class="menu-chip active" onclick="filterMenu('all', this)">All</button>
+                    <button class="menu-chip" onclick="filterMenu('pizza', this)">Pizzas</button>
+                    <button class="menu-chip" onclick="filterMenu('side', this)">Sides &amp; drinks</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4" id="menuGrid">
+            <div class="col-12 col-md-6 col-lg-4 menu-item" data-category="pizza">
+                <div class="card menu-card">
+                    <div class="menu-image-wrap">
+                        <img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80" alt="Pepperoni Feast">
+                        <span class="menu-tag">Fan favourite</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <h5 class="menu-name">Pepperoni Feast</h5>
+                            <span class="menu-price">$14.99</span>
+                        </div>
+                        <p class="menu-desc">Double pepperoni, signature marinara and melted mozzarella, baked until the edges crisp.</p>
+                        <button class="btn btn-primary w-100" onclick="addToCart(1, 'Pepperoni Feast', 14.99)">
+                            <i class="bi bi-plus-lg me-1"></i> Add to order
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 menu-item" data-category="pizza">
+                <div class="card menu-card">
+                    <div class="menu-image-wrap">
+                        <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80" alt="Margherita Supreme">
+                        <span class="menu-tag">Classic</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <h5 class="menu-name">Margherita Supreme</h5>
+                            <span class="menu-price">$12.99</span>
+                        </div>
+                        <p class="menu-desc">Fresh basil, vine-ripened tomatoes, extra virgin olive oil and creamy fresh mozzarella.</p>
+                        <button class="btn btn-primary w-100" onclick="addToCart(2, 'Margherita Supreme', 12.99)">
+                            <i class="bi bi-plus-lg me-1"></i> Add to order
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 menu-item" data-category="pizza">
+                <div class="card menu-card">
+                    <div class="menu-image-wrap">
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80" alt="Veggie Garden">
+                        <span class="menu-tag">Veggie</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <h5 class="menu-name">Veggie Garden</h5>
+                            <span class="menu-price">$13.50</span>
+                        </div>
+                        <p class="menu-desc">Bell peppers, red onions, mushrooms, black olives and sweet corn on a tomato base.</p>
+                        <button class="btn btn-primary w-100" onclick="addToCart(3, 'Veggie Garden', 13.50)">
+                            <i class="bi bi-plus-lg me-1"></i> Add to order
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 menu-item" data-category="side">
+                <div class="card menu-card">
+                    <div class="menu-image-wrap">
+                        <img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=600&q=80" alt="Garlic Parmesan Wings">
+                        <span class="menu-tag">Crispy</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <h5 class="menu-name">Garlic Wings (8pcs)</h5>
+                            <span class="menu-price">$8.99</span>
+                        </div>
+                        <p class="menu-desc">Crispy chicken wings tossed in garlic butter sauce and finished with parmesan.</p>
+                        <button class="btn btn-primary w-100" onclick="addToCart(4, 'Garlic Wings (8pcs)', 8.99)">
+                            <i class="bi bi-plus-lg me-1"></i> Add to order
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 menu-item" data-category="side">
+                <div class="card menu-card">
+                    <div class="menu-image-wrap">
+                        <img src="https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=600&q=80" alt="Cheesy Garlic Bread">
+                        <span class="menu-tag">Shareable</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <h5 class="menu-name">Cheesy Garlic Bread</h5>
+                            <span class="menu-price">$5.99</span>
+                        </div>
+                        <p class="menu-desc">Freshly baked breadsticks brushed with garlic butter and topped with melted mozzarella.</p>
+                        <button class="btn btn-primary w-100" onclick="addToCart(5, 'Cheesy Garlic Bread', 5.99)">
+                            <i class="bi bi-plus-lg me-1"></i> Add to order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Order Tracker -->
+<section class="tracker-section" id="tracker">
+    <div class="container">
+        <div class="text-center mb-4">
+            <div class="section-eyebrow">Live from the kitchen</div>
+            <h2 class="section-title">Track your recent order</h2>
+            <p class="section-subtitle">Follow your pie from the oven to your doorstep.</p>
+        </div>
+        <div class="tracker-card">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <span class="tracker-id">Order <span class="text-primary" id="trackerId">#SC-0000</span></span>
+                <span class="status-badge status-completed" id="trackerStatus">No active order</span>
+            </div>
+            <div class="tracker-progress">
+                <div class="progress-bar" role="progressbar" id="trackerProgress" style="width: 0%;"></div>
+            </div>
+            <div class="tracker-labels">
+                <span>Received</span>
+                <span>Baking</span>
+                <span>Out for delivery</span>
+                <span>Delivered</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Cart Offcanvas -->
+<div class="offcanvas offcanvas-end" style="max-width: 420px;" tabindex="-1" id="cartOffcanvas">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title"><i class="bi bi-bag me-2"></i>Your cart</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+        <div class="flex-grow-1 overflow-auto" id="cartItemsContainer">
+            <p class="text-center text-muted my-5">Your cart is empty. Add some delicious items from the menu!</p>
+        </div>
+
+        <div class="cart-summary mt-auto">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Subtotal</span>
+                <span class="fw-semibold" id="cartSubtotal">$0.00</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">Delivery fee</span>
+                <span class="fw-semibold" id="cartDelivery">$3.99</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span class="cart-total">Total</span>
+                <span class="cart-total text-success" id="cartTotal">$0.00</span>
+            </div>
+            <button class="btn btn-primary w-100 fw-bold py-2" id="checkoutBtn" onclick="openCheckoutModal()" disabled>
+                Proceed to checkout <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Complete your order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form onsubmit="placeOrder(event)">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Full name</label>
+                        <input type="text" class="form-control" required placeholder="John Doe">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone number</label>
+                        <input type="tel" class="form-control" required placeholder="+1 555-0192">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Delivery address</label>
+                        <textarea class="form-control" rows="2" required placeholder="123 Main Street, Apt 4..."></textarea>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">Payment method</label>
+                        <select class="form-select">
+                            <option selected>Cash on delivery</option>
+                            <option>Credit / debit card</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Place order now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            let cart = [];
+            const deliveryFee = 3.99;
+            const money = (value) => '$' + value.toFixed(2);
+            const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+
+            window.addToCart = function (id, name, price) {
+                const existing = cart.find(item => item.id === id);
+                if (existing) {
+                    existing.qty += 1;
+                } else {
+                    cart.push({ id, name, price, qty: 1 });
+                }
+                window.updateCartUI();
+            };
+
+            window.updateQty = function (id, change) {
+                const item = cart.find(i => i.id === id);
+                if (item) {
+                    item.qty += change;
+                    if (item.qty <= 0) {
+                        cart = cart.filter(i => i.id !== id);
+                    }
+                }
+                window.updateCartUI();
+            };
+
+            window.updateCartUI = function () {
+                const container = document.getElementById('cartItemsContainer');
+                const cartCount = document.getElementById('cartCount');
+                const cartSubtotal = document.getElementById('cartSubtotal');
+                const cartTotal = document.getElementById('cartTotal');
+                const checkoutBtn = document.getElementById('checkoutBtn');
+                if (!container) return;
+
+                const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+                if (cartCount) cartCount.innerText = totalItems;
+
+                if (cart.length === 0) {
+                    container.innerHTML = '<p class="text-center text-muted my-5">Your cart is empty. Add some delicious items from the menu!</p>';
+                    if (cartSubtotal) cartSubtotal.innerText = money(0);
+                    if (cartTotal) cartTotal.innerText = money(0);
+                    if (checkoutBtn) checkoutBtn.disabled = true;
+                    return;
+                }
+
+                if (checkoutBtn) checkoutBtn.disabled = false;
+
+                let subtotal = 0;
+                container.innerHTML = '';
+
+                cart.forEach(item => {
+                    subtotal += item.price * item.qty;
+                    container.insertAdjacentHTML('beforeend', `
+                        <div class="cart-item">
+                            <div>
+                                <div class="cart-item-name">${escapeHtml(item.name)}</div>
+                                <div class="cart-item-price">${money(item.price)} each</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="qty-btn" onclick="updateQty(${item.id}, -1)" aria-label="Decrease quantity">&minus;</button>
+                                <span class="fw-bold">${item.qty}</span>
+                                <button class="qty-btn" onclick="updateQty(${item.id}, 1)" aria-label="Increase quantity">+</button>
+                            </div>
+                        </div>`);
+                });
+
+                if (cartSubtotal) cartSubtotal.innerText = money(subtotal);
+                if (cartTotal) cartTotal.innerText = money(subtotal + deliveryFee);
+            };
+
+            window.filterMenu = function (category, btn) {
+                document.querySelectorAll('#menuFilters .menu-chip').forEach(chip => chip.classList.remove('active'));
+                btn.classList.add('active');
+
+                document.querySelectorAll('.menu-item').forEach(item => {
+                    const matches = category === 'all' || item.getAttribute('data-category') === category;
+                    item.style.display = matches ? '' : 'none';
+                });
+            };
+
+            window.openCheckoutModal = function () {
+                const cartOffcanvasEl = document.getElementById('cartOffcanvas');
+                const offcanvas = bootstrap.Offcanvas.getInstance(cartOffcanvasEl);
+                if (offcanvas) offcanvas.hide();
+
+                new bootstrap.Modal(document.getElementById('checkoutModal')).show();
+            };
+
+            window.placeOrder = function (event) {
+                event.preventDefault();
+
+                const checkoutModalEl = document.getElementById('checkoutModal');
+                const modal = bootstrap.Modal.getInstance(checkoutModalEl);
+                if (modal) modal.hide();
+
+                const orderId = '#SC-' + Math.floor(1000 + Math.random() * 9000);
+
+                document.getElementById('trackerId').innerText = orderId;
+
+                const status = document.getElementById('trackerStatus');
+                status.innerText = 'In the kitchen';
+                status.className = 'status-badge status-baking';
+
+                document.getElementById('trackerProgress').style.width = '35%';
+
+                cart = [];
+                window.updateCartUI();
+
+                document.getElementById('tracker').scrollIntoView({ behavior: 'smooth' });
+            };
+        })();
+    </script>
+}

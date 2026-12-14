@@ -1,0 +1,357 @@
+﻿@{
+    ViewData["Title"] = "Menu";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow"><i class="bi bi-journal-richtext"></i> Catalog</div>
+        <h1 class="page-title">Menu management</h1>
+        <p class="page-subtitle">Keep the Slice &amp; Co. menu fresh — update prices, tags and what's coming out of the oven today.</p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addItemModal">
+            <i class="bi bi-plus-lg me-1"></i> Add new item
+        </button>
+    </div>
+</div>
+
+<!-- Filters and Search Bar -->
+<div class="filter-panel">
+    <div class="row g-3 align-items-center">
+        <div class="col-12 col-lg-4">
+            <div class="input-group search-box">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" id="menuSearch" class="form-control" placeholder="Search menu items...">
+            </div>
+        </div>
+        <div class="col-12 col-lg-8">
+            <div class="filter-chips justify-content-lg-end" id="menuFilters">
+                <button class="filter-chip active" onclick="filterMenu('all', this)">All items (6)</button>
+                <button class="filter-chip" onclick="filterMenu('Pizzas', this)">Pizzas</button>
+                <button class="filter-chip" onclick="filterMenu('Sides', this)">Sides</button>
+                <button class="filter-chip" onclick="filterMenu('Drinks', this)">Drinks</button>
+                <button class="filter-chip" onclick="filterMenu('Desserts', this)">Desserts</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Menu Table -->
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h5 class="panel-title">All menu items</h5>
+            <p class="panel-subtitle">6 items across pizzas, sides, drinks and desserts</p>
+        </div>
+        <span class="badge tag-soft"><i class="bi bi-check2-circle me-1"></i> 5 in stock</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle table-hover mb-0" id="menuTable">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Tag</th>
+                    <th>Availability</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-category="Pizzas">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Pepperoni Feast">
+                            <div>
+                                <div class="fw-semibold">Pepperoni Feast</div>
+                                <small class="text-muted">Double pepperoni, mozzarella, tomato sauce</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge tag-soft">Pizzas</span></td>
+                    <td class="fw-bold">$14.99</td>
+                    <td><span class="badge tag-hot">Hot</span></td>
+                    <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock1">
+                            <label class="form-check-label small" for="stock1">In Stock</label>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+                <tr data-category="Pizzas">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Margherita Classic">
+                            <div>
+                                <div class="fw-semibold">Margherita Classic</div>
+                                <small class="text-muted">Fresh basil, mozzarella, olive oil</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge tag-soft">Pizzas</span></td>
+                    <td class="fw-bold">$12.50</td>
+                    <td><span class="badge tag-veg">Veg</span></td>
+                    <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock2">
+                            <label class="form-check-label small" for="stock2">In Stock</label>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+                <tr data-category="Pizzas">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=100&auto=format&fit=crop&q=60" class="item-img" alt="BBQ Chicken Supreme">
+                            <div>
+                                <div class="fw-semibold">BBQ Chicken Supreme</div>
+                                <small class="text-muted">Grilled chicken, red onions, smoked bacon</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge tag-soft">Pizzas</span></td>
+                    <td class="fw-bold">$16.20</td>
+                    <td><span class="text-muted">—</span></td>
+                    <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock3">
+                            <label class="form-check-label small" for="stock3">In Stock</label>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+                <tr data-category="Sides">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Garlic Breadsticks">
+                            <div>
+                                <div class="fw-semibold">Garlic Breadsticks</div>
+                                <small class="text-muted">Baked dough brushed with garlic butter</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge tag-soft">Sides</span></td>
+                    <td class="fw-bold">$5.99</td>
+                    <td><span class="badge bg-secondary">Side</span></td>
+                    <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input stock-toggle" type="checkbox" id="stock4">
+                            <label class="form-check-label small" for="stock4">Out of Stock</label>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+                <tr data-category="Drinks">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Coca-Cola Can">
+                            <div>
+                                <div class="fw-semibold">Coca-Cola (330ml)</div>
+                                <small class="text-muted">Chilled original taste soft drink</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge tag-soft">Drinks</span></td>
+                    <td class="fw-bold">$2.50</td>
+                    <td><span class="text-muted">—</span></td>
+                    <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock5">
+                            <label class="form-check-label small" for="stock5">In Stock</label>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+                <tr data-category="Desserts">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Choco Lava Cake">
+                            <div>
+                                <div class="fw-semibold">Choco Lava Cake</div>
+                                <small class="text-muted">Warm chocolate cake with molten center</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge tag-soft">Desserts</span></td>
+                    <td class="fw-bold">$4.99</td>
+                    <td><span class="badge tag-popular">Popular</span></td>
+                    <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock6">
+                            <label class="form-check-label small" for="stock6">In Stock</label>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Item Modal -->
+<div class="modal fade" id="addItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add new menu item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addItemForm" onsubmit="handleAddItem(event)">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="newItemName" class="form-label">Item name</label>
+                        <input type="text" class="form-control" id="newItemName" required placeholder="e.g., Veggie Supreme">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="newItemCategory" class="form-label">Category</label>
+                            <select class="form-select" id="newItemCategory" required>
+                                <option value="Pizzas">Pizzas</option>
+                                <option value="Sides">Sides</option>
+                                <option value="Drinks">Drinks</option>
+                                <option value="Desserts">Desserts</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label for="newItemPrice" class="form-label">Price ($)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="newItemPrice" required placeholder="13.50">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newItemDesc" class="form-label">Description</label>
+                        <textarea class="form-control" id="newItemDesc" rows="2" placeholder="Brief ingredient list..."></textarea>
+                    </div>
+                    <div class="mb-0">
+                        <label for="newItemTag" class="form-label">Tag (optional)</label>
+                        <select class="form-select" id="newItemTag">
+                            <option value="">None</option>
+                            <option value="Hot">Hot</option>
+                            <option value="Veg">Veg</option>
+                            <option value="Popular">Popular</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const table = document.getElementById('menuTable');
+            const search = document.getElementById('menuSearch');
+
+            const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+
+            if (search && table) {
+                search.addEventListener('keyup', function () {
+                    const query = this.value.toLowerCase();
+                    table.querySelectorAll('tbody tr').forEach(row => {
+                        row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+                    });
+                });
+            }
+
+            window.filterMenu = function (category, btn) {
+                document.querySelectorAll('#menuFilters .filter-chip').forEach(chip => chip.classList.remove('active'));
+                btn.classList.add('active');
+
+                if (!table) return;
+                table.querySelectorAll('tbody tr').forEach(row => {
+                    const matches = category === 'all' || row.getAttribute('data-category') === category;
+                    row.style.display = matches ? '' : 'none';
+                });
+            };
+
+            document.addEventListener('change', function (e) {
+                if (e.target.classList.contains('stock-toggle')) {
+                    const label = e.target.closest('.form-check')?.querySelector('.form-check-label');
+                    if (label) label.innerText = e.target.checked ? 'In Stock' : 'Out of Stock';
+                }
+            });
+
+            window.deleteRow = function (btn) {
+                if (confirm('Are you sure you want to remove this item from the menu?')) {
+                    btn.closest('tr')?.remove();
+                }
+            };
+
+            window.handleAddItem = function (event) {
+                event.preventDefault();
+
+                const name = document.getElementById('newItemName').value.trim();
+                const category = document.getElementById('newItemCategory').value;
+                const price = parseFloat(document.getElementById('newItemPrice').value).toFixed(2);
+                const desc = document.getElementById('newItemDesc').value.trim() || 'No description provided';
+                const tag = document.getElementById('newItemTag').value;
+
+                let badgeHTML = '<span class="text-muted">—</span>';
+                if (tag === 'Hot') badgeHTML = '<span class="badge tag-hot">Hot</span>';
+                else if (tag === 'Veg') badgeHTML = '<span class="badge tag-veg">Veg</span>';
+                else if (tag === 'Popular') badgeHTML = '<span class="badge tag-popular">Popular</span>';
+
+                const tbody = document.querySelector('#menuTable tbody');
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-category', category);
+                const stockId = 'stock' + Date.now();
+
+                newRow.innerHTML = `
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=100&auto=format&fit=crop&q=60" class="item-img" alt="${escapeHtml(name)}">
+                            <div>
+                                <div class="fw-semibold">${escapeHtml(name)}</div>
+                                <small class="text-muted">${escapeHtml(desc)}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge tag-soft">${escapeHtml(category)}</span></td>
+                    <td class="fw-bold">$${price}</td>
+                    <td>${badgeHTML}</td>
+                    <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input stock-toggle" type="checkbox" checked id="${stockId}">
+                            <label class="form-check-label small" for="${stockId}">In Stock</label>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
+                    </td>`;
+
+                tbody.prepend(newRow);
+
+                const modalElement = document.getElementById('addItemModal');
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) modal.hide();
+                document.getElementById('addItemForm').reset();
+            };
+        })();
+    </script>
+}

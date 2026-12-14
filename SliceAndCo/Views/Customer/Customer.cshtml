@@ -1,0 +1,329 @@
+@using SliceAndCo.Dtos
+@model CustomerDto
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow"><i class="bi bi-people-fill"></i> Guest book</div>
+        <h1 class="page-title">Customer management</h1>
+        <p class="page-subtitle">Know your regulars, reward your VIPs and keep every Slice &amp; Co. order personal.</p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+            <i class="bi bi-person-plus me-1"></i> Add customer
+        </button>
+    </div>
+</div>
+
+<!-- Customer Overview Metrics -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-brand"><i class="bi bi-people-fill"></i></div>
+            </div>
+            <p class="stat-label">Total customers</p>
+            <h3 class="stat-value">@Model.summary.TotalCustomers</h3>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-green"><i class="bi bi-person-check-fill"></i></div>
+            </div>
+            <p class="stat-label">Active this month</p>
+            <h3 class="stat-value">@Model.summary.ActiveThisMonth</h3>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-gold"><i class="bi bi-star-fill"></i></div>
+            </div>
+            <p class="stat-label">VIP members</p>
+            <h3 class="stat-value">@Model.summary.VipMembers</h3>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-blue"><i class="bi bi-cash-stack"></i></div>
+            </div>
+            <p class="stat-label">Avg lifetime spend</p>
+            <h3 class="stat-value">$@Model.summary.AvgSpend.ToString("0.00")</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search Bar -->
+<div class="filter-panel">
+    <div class="row g-3 align-items-center">
+        <div class="col-12 col-lg-5">
+            <div class="input-group search-box">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" id="customerSearch" class="form-control" placeholder="Search by name, email, or phone...">
+            </div>
+        </div>
+        <div class="col-12 col-lg-7">
+            <div class="filter-chips justify-content-lg-end" id="customerFilters">
+                <button class="filter-chip active" onclick="filterCustomers('all', this)">All (@Model.customerList.Count)</button>
+                <button class="filter-chip" onclick="filterCustomers('VIP', this)">VIP tier</button>
+                <button class="filter-chip" onclick="filterCustomers('Regular', this)">Regular</button>
+                <button class="filter-chip" onclick="filterCustomers('New', this)">New</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customers Table -->
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h5 class="panel-title">Customer directory</h5>
+            <p class="panel-subtitle">Everyone who has signed up for a Slice &amp; Co. account</p>
+        </div>
+        <span class="badge tag-soft"><i class="bi bi-database me-1"></i> Live data</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle table-hover mb-0" id="customersTable">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Orders</th>
+                    <th>Total spent</th>
+                    <th>Segment</th>
+                    <th>Last order</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.customerList.Count > 0)
+                {
+                    foreach (var customer in Model.customerList)
+                    {
+                        var displayName = (customer.FirstName + " " + customer.LastName).Trim();
+                        if (string.IsNullOrWhiteSpace(displayName))
+                        {
+                            displayName = customer.UserName ?? customer.Email;
+                        }
+                        var initials = displayName.Length >= 2 ? displayName.Substring(0, 2).ToUpperInvariant() : displayName.ToUpperInvariant();
+                        var tier = customer.TotalSpent >= 1000 ? "VIP" : customer.TotalOrders > 0 ? "Regular" : "New";
+                        var tierClass = tier == "VIP" ? "tag-popular" : tier == "Regular" ? "tag-soft" : "tag-veg";
+
+                        <tr data-tier="@tier">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="avatar avatar-brand">@initials</div>
+                                    <div>
+                                        <div class="fw-semibold">@displayName</div>
+                                        <small class="text-muted">Member since @customer.JoinedDate</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>@customer.Email</div>
+                                <small class="text-muted">@(string.IsNullOrWhiteSpace(customer.Phone) ? "No phone on file" : customer.Phone)</small>
+                            </td>
+                            <td class="fw-semibold">@customer.TotalOrders</td>
+                            <td class="fw-semibold text-success">$@customer.TotalSpent.ToString("0.00")</td>
+                            <td><span class="badge @tierClass">@tier</span></td>
+                            <td><small class="text-muted">@customer.LastOrdered</small></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-soft"
+                                        onclick="viewCustomer('@displayName', '@customer.Email', '@(string.IsNullOrWhiteSpace(customer.Phone) ? "No phone on file" : customer.Phone)', '@customer.TotalOrders', '$@customer.TotalSpent.ToString("0.00")', '@customer.Address', '@tier')">
+                                    View profile
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No customers yet — they'll appear here after registering.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Customer Profile Modal -->
+<div class="modal fade" id="customerProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Customer profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <div class="avatar avatar-brand mx-auto mb-2" style="width: 64px; height: 64px; font-size: 1.25rem;" id="modalAvatar">--</div>
+                    <h5 class="fw-bold mb-1" id="modalCustomerName">-</h5>
+                    <span class="badge tag-soft" id="modalCustomerSegment">-</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center">
+                            <small class="text-muted d-block">Total orders</small>
+                            <span class="fw-bold fs-5" id="modalTotalOrders">0</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center">
+                            <small class="text-muted d-block">Total spent</small>
+                            <span class="fw-bold fs-5 text-success" id="modalTotalSpent">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Email address</label>
+                        <div class="fw-semibold" id="modalEmail">-</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Phone number</label>
+                        <div class="fw-semibold" id="modalPhone">-</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Delivery address</label>
+                        <div class="fw-semibold" id="modalAddress">-</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary"><i class="bi bi-envelope me-1"></i> Send promo</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Customer Modal -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add new customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form onsubmit="handleAddCustomer(event)">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="newCustName" class="form-label">Full name</label>
+                        <input type="text" class="form-control" id="newCustName" required placeholder="e.g., John Doe">
+                    </div>
+                    <div class="mb-3">
+                        <label for="newCustEmail" class="form-label">Email address</label>
+                        <input type="email" class="form-control" id="newCustEmail" required placeholder="john@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label for="newCustPhone" class="form-label">Phone number</label>
+                        <input type="tel" class="form-control" id="newCustPhone" required placeholder="+1 555-0000">
+                    </div>
+                    <div class="mb-0">
+                        <label for="newCustAddress" class="form-label">Delivery address</label>
+                        <textarea class="form-control" id="newCustAddress" rows="2" placeholder="Street address..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const table = document.getElementById('customersTable');
+            const search = document.getElementById('customerSearch');
+
+            const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+
+            if (search && table) {
+                search.addEventListener('keyup', function () {
+                    const query = this.value.toLowerCase();
+                    table.querySelectorAll('tbody tr').forEach(row => {
+                        row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+                    });
+                });
+            }
+
+            window.filterCustomers = function (tier, btn) {
+                document.querySelectorAll('#customerFilters .filter-chip').forEach(chip => chip.classList.remove('active'));
+                btn.classList.add('active');
+
+                if (!table) return;
+                table.querySelectorAll('tbody tr').forEach(row => {
+                    const matches = tier === 'all' || row.getAttribute('data-tier') === tier;
+                    row.style.display = matches ? '' : 'none';
+                });
+            };
+
+            window.viewCustomer = function (name, email, phone, orders, spent, address, tier) {
+                const initials = name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                document.getElementById('modalAvatar').innerText = initials || 'SC';
+                document.getElementById('modalCustomerName').innerText = name;
+                document.getElementById('modalEmail').innerText = email;
+                document.getElementById('modalPhone').innerText = phone;
+                document.getElementById('modalTotalOrders').innerText = orders;
+                document.getElementById('modalTotalSpent').innerText = spent;
+                document.getElementById('modalAddress').innerText = address;
+
+                const segmentBadge = document.getElementById('modalCustomerSegment');
+                segmentBadge.innerText = tier + ' member';
+                segmentBadge.className = 'badge mt-1 ' + (tier === 'VIP' ? 'tag-popular' : tier === 'Regular' ? 'tag-soft' : 'tag-veg');
+
+                new bootstrap.Modal(document.getElementById('customerProfileModal')).show();
+            };
+
+            window.handleAddCustomer = function (e) {
+                e.preventDefault();
+                const name = document.getElementById('newCustName').value.trim();
+                const email = document.getElementById('newCustEmail').value.trim();
+                const phone = document.getElementById('newCustPhone').value.trim();
+                const address = document.getElementById('newCustAddress').value.trim() || 'No address provided';
+
+                const initials = name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                const tbody = document.querySelector('#customersTable tbody');
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-tier', 'New');
+
+                newRow.innerHTML = `
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar avatar-brand">${escapeHtml(initials || 'SC')}</div>
+                            <div>
+                                <div class="fw-semibold">${escapeHtml(name)}</div>
+                                <small class="text-muted">Member since @DateTime.Now.ToString("MMM yyyy")</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>${escapeHtml(email)}</div>
+                        <small class="text-muted">${escapeHtml(phone)}</small>
+                    </td>
+                    <td class="fw-semibold">0</td>
+                    <td class="fw-semibold text-success">$0.00</td>
+                    <td><span class="badge tag-veg">New</span></td>
+                    <td><small class="text-muted">No orders yet</small></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-soft" onclick="viewCustomer('${escapeHtml(name)}', '${escapeHtml(email)}', '${escapeHtml(phone)}', '0', '$0.00', '${escapeHtml(address)}', 'New')">View profile</button>
+                    </td>`;
+
+                tbody.prepend(newRow);
+
+                const modalElement = document.getElementById('addCustomerModal');
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) modal.hide();
+                e.target.reset();
+            };
+        })();
+    </script>
+}

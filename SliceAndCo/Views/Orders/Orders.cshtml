@@ -1,0 +1,293 @@
+﻿@{
+    ViewData["Title"] = "Orders";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow"><i class="bi bi-receipt-cutoff"></i> Order board</div>
+        <h1 class="page-title">Orders management</h1>
+        <p class="page-subtitle">Track every pie from the oven to the doorstep and keep the kitchen moving.</p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> New manual order</button>
+    </div>
+</div>
+
+<!-- Order summary -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-brand"><i class="bi bi-inbox"></i></div>
+            </div>
+            <p class="stat-label">Pending</p>
+            <h3 class="stat-value">2</h3>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-gold"><i class="bi bi-fire"></i></div>
+            </div>
+            <p class="stat-label">Baking</p>
+            <h3 class="stat-value">1</h3>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-blue"><i class="bi bi-truck"></i></div>
+            </div>
+            <p class="stat-label">Out for delivery</p>
+            <h3 class="stat-value">1</h3>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-green"><i class="bi bi-check2-circle"></i></div>
+            </div>
+            <p class="stat-label">Completed</p>
+            <h3 class="stat-value">2</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search Bar -->
+<div class="filter-panel">
+    <div class="row g-3 align-items-center">
+        <div class="col-12 col-lg-4">
+            <div class="input-group search-box">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" id="orderSearch" class="form-control" placeholder="Search by order ID or customer...">
+            </div>
+        </div>
+        <div class="col-12 col-lg-8">
+            <div class="filter-chips justify-content-lg-end" id="orderFilters">
+                <button class="filter-chip active" onclick="filterOrders('all', this)">All (6)</button>
+                <button class="filter-chip" onclick="filterOrders('Pending', this)">Pending</button>
+                <button class="filter-chip" onclick="filterOrders('Baking', this)">Baking</button>
+                <button class="filter-chip" onclick="filterOrders('Out for Delivery', this)">Delivery</button>
+                <button class="filter-chip" onclick="filterOrders('Completed', this)">Completed</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Orders Table -->
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table align-middle table-hover mb-0" id="ordersTable">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Date &amp; time</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-status="Baking">
+                    <td class="fw-bold order-ref">#SC-1082</td>
+                    <td><small class="text-muted">Today, 06:45 PM</small></td>
+                    <td>
+                        <div class="fw-semibold">Alex Johnson</div>
+                        <small class="text-muted">+1 555-0192</small>
+                    </td>
+                    <td class="text-muted">1× Large Pepperoni, 1× Coke</td>
+                    <td class="fw-bold">$24.50</td>
+                    <td><span class="status-badge status-paid">Paid</span></td>
+                    <td><span class="status-badge status-baking">Baking</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-soft" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#SC-1082', 'Alex Johnson', '1× Large Pepperoni, 1× Coke', '$24.50', 'Baking')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Out for Delivery">
+                    <td class="fw-bold order-ref">#SC-1081</td>
+                    <td><small class="text-muted">Today, 06:30 PM</small></td>
+                    <td>
+                        <div class="fw-semibold">Sarah Parker</div>
+                        <small class="text-muted">+1 555-0143</small>
+                    </td>
+                    <td class="text-muted">2× Medium Margherita</td>
+                    <td class="fw-bold">$32.00</td>
+                    <td><span class="status-badge status-paid">Paid</span></td>
+                    <td><span class="status-badge status-delivery">Out for Delivery</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-soft" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#SC-1081', 'Sarah Parker', '2× Medium Margherita', '$32.00', 'Out for Delivery')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Pending">
+                    <td class="fw-bold order-ref">#SC-1080</td>
+                    <td><small class="text-muted">Today, 06:15 PM</small></td>
+                    <td>
+                        <div class="fw-semibold">Mike Miller</div>
+                        <small class="text-muted">+1 555-0188</small>
+                    </td>
+                    <td class="text-muted">1× BBQ Chicken, Garlic Bread</td>
+                    <td class="fw-bold">$28.99</td>
+                    <td><span class="status-badge status-cod">COD</span></td>
+                    <td><span class="status-badge status-pending">Pending</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-soft" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#SC-1080', 'Mike Miller', '1× BBQ Chicken, Garlic Bread', '$28.99', 'Pending')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Completed">
+                    <td class="fw-bold order-ref">#SC-1079</td>
+                    <td><small class="text-muted">Today, 05:50 PM</small></td>
+                    <td>
+                        <div class="fw-semibold">Emma Watson</div>
+                        <small class="text-muted">+1 555-0122</small>
+                    </td>
+                    <td class="text-muted">1× Veggie Supreme</td>
+                    <td class="fw-bold">$18.50</td>
+                    <td><span class="status-badge status-paid">Paid</span></td>
+                    <td><span class="status-badge status-completed">Completed</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-soft" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#SC-1079', 'Emma Watson', '1× Veggie Supreme', '$18.50', 'Completed')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Completed">
+                    <td class="fw-bold order-ref">#SC-1078</td>
+                    <td><small class="text-muted">Today, 05:20 PM</small></td>
+                    <td>
+                        <div class="fw-semibold">David Smith</div>
+                        <small class="text-muted">+1 555-0177</small>
+                    </td>
+                    <td class="text-muted">1× Meat Lovers, 2× Sprite</td>
+                    <td class="fw-bold">$34.10</td>
+                    <td><span class="status-badge status-paid">Paid</span></td>
+                    <td><span class="status-badge status-completed">Completed</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-soft" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#SC-1078', 'David Smith', '1× Meat Lovers, 2× Sprite', '$34.10', 'Completed')">View</button>
+                    </td>
+                </tr>
+                <tr data-status="Pending">
+                    <td class="fw-bold order-ref">#SC-1077</td>
+                    <td><small class="text-muted">Today, 05:00 PM</small></td>
+                    <td>
+                        <div class="fw-semibold">Rachel Green</div>
+                        <small class="text-muted">+1 555-0105</small>
+                    </td>
+                    <td class="text-muted">1× Hawaiian Special</td>
+                    <td class="fw-bold">$16.00</td>
+                    <td><span class="status-badge status-cod">COD</span></td>
+                    <td><span class="status-badge status-pending">Pending</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-soft" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="showDetails('#SC-1077', 'Rachel Green', '1× Hawaiian Special', '$16.00', 'Pending')">View</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Order Details & Status Update Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalOrderId">Order details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="text-muted small">Customer</label>
+                    <div class="fw-semibold fs-6" id="modalCustomerName">-</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Ordered items</label>
+                    <div class="fw-semibold" id="modalItems">-</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Total amount</label>
+                    <div class="fw-bold text-primary fs-5" id="modalTotal">-</div>
+                </div>
+                <div class="mb-0">
+                    <label for="updateStatusSelect" class="form-label">Update order status</label>
+                    <select class="form-select" id="updateStatusSelect">
+                        <option value="Pending">Pending</option>
+                        <option value="Baking">Baking</option>
+                        <option value="Out for Delivery">Out for Delivery</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="saveStatusUpdate()">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const table = document.getElementById('ordersTable');
+            const search = document.getElementById('orderSearch');
+            let activeRow = null;
+
+            if (search && table) {
+                search.addEventListener('keyup', function () {
+                    const query = this.value.toLowerCase();
+                    table.querySelectorAll('tbody tr').forEach(row => {
+                        row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+                    });
+                });
+            }
+
+            const statusClasses = {
+                'Pending': 'status-pending',
+                'Baking': 'status-baking',
+                'Out for Delivery': 'status-delivery',
+                'Completed': 'status-completed'
+            };
+
+            window.filterOrders = function (status, btn) {
+                document.querySelectorAll('#orderFilters .filter-chip').forEach(chip => chip.classList.remove('active'));
+                btn.classList.add('active');
+
+                if (!table) return;
+                table.querySelectorAll('tbody tr').forEach(row => {
+                    const matches = status === 'all' || row.getAttribute('data-status') === status;
+                    row.style.display = matches ? '' : 'none';
+                });
+            };
+
+            window.showDetails = function (id, customer, items, total, status) {
+                document.getElementById('modalOrderId').innerText = 'Order ' + id;
+                document.getElementById('modalCustomerName').innerText = customer;
+                document.getElementById('modalItems').innerText = items;
+                document.getElementById('modalTotal').innerText = total;
+                document.getElementById('updateStatusSelect').value = status;
+
+                activeRow = null;
+                if (table) {
+                    table.querySelectorAll('tbody tr').forEach(row => {
+                        if (row.cells[0].innerText.trim() === id) {
+                            activeRow = row;
+                        }
+                    });
+                }
+            };
+
+            window.saveStatusUpdate = function () {
+                if (!activeRow) return;
+                const newStatus = document.getElementById('updateStatusSelect').value;
+                activeRow.setAttribute('data-status', newStatus);
+
+                const statusCell = activeRow.cells[6];
+                const badge = statusCell ? statusCell.querySelector('.status-badge') : null;
+                if (badge) {
+                    badge.innerText = newStatus;
+                    badge.className = 'status-badge ' + (statusClasses[newStatus] || 'status-pending');
+                }
+            };
+        })();
+    </script>
+}

@@ -1,0 +1,31 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+
+<div class="error-shell">
+    <div class="error-card">
+        <div class="error-emoji">🍕</div>
+        <div class="page-eyebrow justify-content-center">Kitchen mishap</div>
+        <h1 class="page-title mb-2">Oops — something went wrong</h1>
+        <p class="page-subtitle mx-auto mb-4">
+            An error occurred while processing your request. Please head back and try again.
+        </p>
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="small text-muted mb-4">
+                <strong>Request ID:</strong> <code>@Model.RequestId</code>
+            </p>
+        }
+
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a class="btn btn-primary" asp-controller="Auth" asp-action="Login">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Back to sign in
+            </a>
+            <button type="button" class="btn btn-soft" onclick="history.back()">
+                <i class="bi bi-arrow-left me-1"></i> Go back
+            </button>
+        </div>
+    </div>
+</div>

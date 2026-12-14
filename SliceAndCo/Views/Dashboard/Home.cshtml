@@ -1,0 +1,255 @@
+﻿@{
+    ViewData["Title"] = "Overview";
+    var greeting = DateTime.Now.Hour < 12 ? "Good morning" : DateTime.Now.Hour < 17 ? "Good afternoon" : "Good evening";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow"><i class="bi bi-fire"></i> Slice &amp; Co. dashboard</div>
+        <h1 class="page-title">@greeting, chef 👋</h1>
+        <p class="page-subtitle">Here's what's baking today — @DateTime.Now.ToString("dddd, MMMM d"). Keep the oven hot and the slices flowing.</p>
+    </div>
+    <div class="page-actions">
+        <span class="topbar-status"><span class="live-dot"></span> Kitchen open</span>
+        <span class="badge tag-soft"><i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("ddd, MMM d")</span>
+    </div>
+</div>
+
+<!-- Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-brand"><i class="bi bi-bag-check"></i></div>
+                <span class="stat-trend trend-up"><i class="bi bi-arrow-up-right"></i> 12.4%</span>
+            </div>
+            <p class="stat-label">Today's orders</p>
+            <h3 class="stat-value">128</h3>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-gold"><i class="bi bi-currency-dollar"></i></div>
+                <span class="stat-trend trend-up"><i class="bi bi-arrow-up-right"></i> 8.1%</span>
+            </div>
+            <p class="stat-label">Total revenue</p>
+            <h3 class="stat-value">$2,840</h3>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-green"><i class="bi bi-fire"></i></div>
+                <span class="stat-trend"><i class="bi bi-clock-history"></i> ~18 min</span>
+            </div>
+            <p class="stat-label">In the kitchen</p>
+            <h3 class="stat-value">9</h3>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon tile-blue"><i class="bi bi-truck"></i></div>
+                <span class="stat-trend trend-flat"><i class="bi bi-geo-alt"></i> 4 drivers</span>
+            </div>
+            <p class="stat-label">Out for delivery</p>
+            <h3 class="stat-value">14</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Sales Chart and Popular Items -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-8">
+        <div class="panel h-100">
+            <div class="panel-header">
+                <div>
+                    <h5 class="panel-title">Sales trends today</h5>
+                    <p class="panel-subtitle">Hourly revenue across the lunch and dinner rush</p>
+                </div>
+                <span class="badge tag-soft"><span class="live-dot me-1"></span> Live</span>
+            </div>
+            <div class="panel-body">
+                <div style="height: 300px;">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="panel h-100">
+            <div class="panel-header">
+                <div>
+                    <h5 class="panel-title">Popular items</h5>
+                    <p class="panel-subtitle">Best sellers in the last 24 hours</p>
+                </div>
+            </div>
+            <div class="panel-body pt-0">
+                <div class="popular-item">
+                    <div class="popular-thumb">🍕</div>
+                    <div class="popular-meta">
+                        <div class="popular-name">Pepperoni Feast</div>
+                        <div class="popular-sub">Large · 14 inch</div>
+                        <div class="popular-bar"><span style="width: 84%;"></span></div>
+                    </div>
+                    <div class="popular-sold">42</div>
+                </div>
+                <div class="popular-item">
+                    <div class="popular-thumb">🧄</div>
+                    <div class="popular-meta">
+                        <div class="popular-name">Garlic breadsticks</div>
+                        <div class="popular-sub">Sides &amp; dips</div>
+                        <div class="popular-bar"><span style="width: 100%;"></span></div>
+                    </div>
+                    <div class="popular-sold">58</div>
+                </div>
+                <div class="popular-item">
+                    <div class="popular-thumb">🍅</div>
+                    <div class="popular-meta">
+                        <div class="popular-name">Margherita Classic</div>
+                        <div class="popular-sub">Medium · 12 inch</div>
+                        <div class="popular-bar"><span style="width: 62%;"></span></div>
+                    </div>
+                    <div class="popular-sold">31</div>
+                </div>
+                <div class="popular-item">
+                    <div class="popular-thumb">🍗</div>
+                    <div class="popular-meta">
+                        <div class="popular-name">BBQ Chicken Special</div>
+                        <div class="popular-sub">Large · 14 inch</div>
+                        <div class="popular-bar"><span style="width: 50%;"></span></div>
+                    </div>
+                    <div class="popular-sold">25</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Orders -->
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h5 class="panel-title">Active orders</h5>
+            <p class="panel-subtitle">Orders moving through the kitchen right now</p>
+        </div>
+        <a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-outline-primary">
+            Open order board <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="fw-bold order-ref">#SC-1082</td>
+                    <td>Alex Johnson</td>
+                    <td class="text-muted">1× Large Pepperoni, 1× Coke</td>
+                    <td class="fw-bold">$24.50</td>
+                    <td><span class="status-badge status-baking">Baking</span></td>
+                    <td class="text-end"><a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-soft">Manage</a></td>
+                </tr>
+                <tr>
+                    <td class="fw-bold order-ref">#SC-1081</td>
+                    <td>Sarah Parker</td>
+                    <td class="text-muted">2× Medium Margherita</td>
+                    <td class="fw-bold">$32.00</td>
+                    <td><span class="status-badge status-delivery">Out for delivery</span></td>
+                    <td class="text-end"><a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-soft">Manage</a></td>
+                </tr>
+                <tr>
+                    <td class="fw-bold order-ref">#SC-1080</td>
+                    <td>Mike Miller</td>
+                    <td class="text-muted">1× BBQ Chicken, Garlic Bread</td>
+                    <td class="fw-bold">$28.99</td>
+                    <td><span class="status-badge status-completed">Ready for pickup</span></td>
+                    <td class="text-end"><a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-soft">Manage</a></td>
+                </tr>
+                <tr>
+                    <td class="fw-bold order-ref">#SC-1079</td>
+                    <td>Emma Watson</td>
+                    <td class="text-muted">1× Veggie Supreme</td>
+                    <td class="fw-bold">$18.50</td>
+                    <td><span class="status-badge status-pending">Order received</span></td>
+                    <td class="text-end"><a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-soft">Manage</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const canvas = document.getElementById('salesChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            const ctx = canvas.getContext('2d');
+            const fill = ctx.createLinearGradient(0, 0, 0, 300);
+            fill.addColorStop(0, 'rgba(198, 61, 28, .26)');
+            fill.addColorStop(1, 'rgba(198, 61, 28, 0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM', '6 PM', '7 PM', '8 PM'],
+                    datasets: [{
+                        label: 'Hourly sales ($)',
+                        data: [120, 350, 420, 200, 180, 220, 480, 590, 610, 400],
+                        borderColor: '#c63d1c',
+                        backgroundColor: fill,
+                        fill: true,
+                        tension: 0.38,
+                        borderWidth: 2.5,
+                        pointRadius: 0,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#c63d1c',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#241b15',
+                            padding: 12,
+                            cornerRadius: 10,
+                            displayColors: false,
+                            callbacks: { label: (item) => ' $' + item.parsed.y }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#8a7a6b', font: { size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(234, 223, 206, .65)' },
+                            ticks: { color: '#8a7a6b', font: { size: 11 }, callback: (value) => '$' + value }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

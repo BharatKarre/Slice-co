@@ -1,0 +1,60 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    bool IsActive(string controller) =>
+        string.Equals(controller, currentController, StringComparison.OrdinalIgnoreCase);
+}
+<nav class="col-md-3 col-xl-2 app-sidebar d-none d-md-flex flex-column">
+    <a asp-controller="Dashboard" asp-action="Home" class="brand-lockup text-decoration-none">
+        <span class="brand-mark">🍕</span>
+        <span>
+            <span class="brand-name">Slice &amp; Co.</span>
+            <span class="brand-sub">Kitchen console</span>
+        </span>
+    </a>
+
+    <div class="sidebar-label">Workspace</div>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a asp-controller="Dashboard" asp-action="Home" class="nav-link @(IsActive("Dashboard") ? "active" : "")">
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            </a>
+        </li>
+        <li class="nav-item">
+            <a asp-controller="Orders" asp-action="Orders" class="nav-link @(IsActive("Orders") ? "active" : "")">
+                <i class="bi bi-receipt-cutoff"></i> Orders
+            </a>
+        </li>
+        <li class="nav-item">
+            <a asp-controller="Menu" asp-action="Menu" class="nav-link @(IsActive("Menu") ? "active" : "")">
+                <i class="bi bi-journal-richtext"></i> Menu
+            </a>
+        </li>
+        <li class="nav-item">
+            <a asp-controller="Customer" asp-action="Customer" class="nav-link @(IsActive("Customer") ? "active" : "")">
+                <i class="bi bi-people-fill"></i> Customers
+            </a>
+        </li>
+        <li class="nav-item">
+            <a asp-controller="Setting" asp-action="Setting" class="nav-link @(IsActive("Setting") ? "active" : "")">
+                <i class="bi bi-sliders"></i> Settings
+            </a>
+        </li>
+    </ul>
+
+    <div class="sidebar-label">Today's shift</div>
+    <div class="sidebar-note">
+        <div class="sidebar-note-title"><span class="live-dot"></span> Oven is hot</div>
+        <p>Open daily · 11:00 AM – 10:00 PM<br />89 Gourmet Ave, Food District</p>
+    </div>
+
+    <div class="mt-auto sidebar-footer">
+        <ul class="nav flex-column sidebar-nav">
+            <li class="nav-item">
+                <a asp-controller="Auth" asp-action="LogoutUser" class="nav-link logout-link">
+                    <i class="bi bi-box-arrow-right"></i> Sign out
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-version">Slice &amp; Co. · Kitchen Console v1.0</div>
+    </div>
+</nav>
