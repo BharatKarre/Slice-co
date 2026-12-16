@@ -221,6 +221,50 @@ a:hover {
 .status-completed { background: #ebf2e3; color: #3d632c; }
 .status-paid { background: #ebf2e3; color: #3d632c; }
 .status-cod { background: #fdf1da; color: #8d5a10; }
+.status-cancelled { background: #f8e5e3; color: #a13b2b; }
+.status-refunded { background: #efe9f6; color: #5b4380; }
+
+.checkout-summary {
+    background: var(--sc-cream);
+    border: 1px solid var(--sc-line);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    font-size: .92rem;
+}
+
+.order-card-header {
+    align-items: flex-start;
+}
+
+.order-detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.order-detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .6rem .8rem;
+    background: var(--sc-cream);
+    border-radius: 10px;
+    font-size: .9rem;
+}
+
+.order-detail-summary {
+    background: var(--sc-cream);
+    border: 1px solid var(--sc-line);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    font-size: .92rem;
+}
+
+.order-items-cell {
+    max-width: 260px;
+    white-space: normal;
+}
 
 .tag-soft {
     background: #f6f0e7;
@@ -232,6 +276,9 @@ a:hover {
 .tag-hot { background: var(--sc-brand-soft); color: var(--sc-brand-dark); }
 .tag-veg { background: var(--sc-green-soft); color: #3d632c; }
 .tag-popular { background: var(--sc-gold-soft); color: #8d5a10; }
+.tag-new { background: var(--sc-blue-soft); color: #2f5e75; }
+.tag-spicy { background: var(--sc-brand-soft); color: var(--sc-brand-dark); }
+.tag-chef { background: #f1e9f7; color: #5d3a7a; }
 
 /* --------------------------------------------------------------------------
    Forms
@@ -432,13 +479,16 @@ a:hover {
 .app-sidebar {
     background: radial-gradient(120% 60% at 0% 0%, #3b2a1f 0%, #241b15 55%, #1b1410 100%);
     color: #f5ece1;
-    min-height: 100vh;
     padding: 1.35rem 1rem 1.25rem;
+    border-right: 1px solid rgba(255, 255, 255, .05);
+}
+
+nav.app-sidebar {
+    min-height: 100vh;
     position: sticky;
     top: 0;
     height: 100vh;
     overflow-y: auto;
-    border-right: 1px solid rgba(255, 255, 255, .05);
 }
 
 .brand-lockup {
@@ -625,10 +675,9 @@ a:hover {
 }
 
 .offcanvas.app-sidebar {
-    position: relative;
-    height: 100%;
-    min-height: 100%;
     width: min(290px, 85vw) !important;
+    background: radial-gradient(120% 60% at 0% 0%, #3b2a1f 0%, #241b15 55%, #1b1410 100%);
+    color: #f5ece1;
     border-right: 0;
 }
 
@@ -845,6 +894,11 @@ a:hover {
     background: var(--sc-green-soft);
 }
 
+.stat-trend.trend-down {
+    color: #a33327;
+    background: #fbe9e2;
+}
+
 .stat-trend.trend-flat {
     color: var(--sc-muted);
     background: #f4eee4;
@@ -971,6 +1025,27 @@ a:hover {
     height: 50px;
     object-fit: cover;
     border-radius: 10px;
+}
+
+.image-preview {
+    display: block;
+    width: 100%;
+    max-height: 170px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--sc-line);
+    margin-top: .55rem;
+    background: var(--sc-cream);
+}
+
+.menu-table > thead > tr > th,
+.menu-table > tbody > tr > td {
+    padding: .8rem .65rem;
+}
+
+.menu-table > thead > tr > th:first-child,
+.menu-table > tbody > tr > td:first-child {
+    min-width: 215px;
 }
 
 /* --------------------------------------------------------------------------

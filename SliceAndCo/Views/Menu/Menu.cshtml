@@ -1,5 +1,26 @@
-﻿@{
+﻿@model SliceAndCo.Dtos.MenuCatalogDto
+@using System.Globalization
+@{
     ViewData["Title"] = "Menu";
+
+    var toastMessage = ViewBag.MenuToast as string;
+    var openAddModal = ViewBag.OpenAddModal is true;
+    var openEditItemId = ViewBag.OpenEditItemId is int editId ? editId : 0;
+    var tagOptions = new[] { "Hot", "Veg", "Popular", "New", "Crispy", "Shareable", "Side", "Chef's pick" };
+    var categoryNames = Model.Categories.Count > 0
+        ? string.Join(", ", Model.Categories.Select(c => c.Name.ToLowerInvariant()))
+        : "the menu";
+
+    Func<string?, string> tagClass = tag => tag?.Trim().ToLowerInvariant() switch
+    {
+        "hot" => "tag-hot",
+        "veg" => "tag-veg",
+        "popular" => "tag-popular",
+        "new" => "tag-new",
+        "spicy" => "tag-spicy",
+        "chef's pick" => "tag-chef",
+        _ => "tag-soft"
+    };
 }
 
 <div class="page-header">
@@ -15,6 +36,20 @@
     </div>
 </div>
 
+@if (!string.IsNullOrWhiteSpace(toastMessage))
+{
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="menuToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle-fill me-2"></i>@toastMessage
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+}
+
 <!-- Filters and Search Bar -->
 <div class="filter-panel">
     <div class="row g-3 align-items-center">
@@ -25,12 +60,12 @@
             </div>
         </div>
         <div class="col-12 col-lg-8">
-            <div class="filter-chips justify-content-lg-end" id="menuFilters">
-                <button class="filter-chip active" onclick="filterMenu('all', this)">All items (6)</button>
-                <button class="filter-chip" onclick="filterMenu('Pizzas', this)">Pizzas</button>
-                <button class="filter-chip" onclick="filterMenu('Sides', this)">Sides</button>
-                <button class="filter-chip" onclick="filterMenu('Drinks', this)">Drinks</button>
-                <button class="filter-chip" onclick="filterMenu('Desserts', this)">Desserts</button>
+            <div class="filter-chips flex-wrap" id="menuFilters">
+                <button class="filter-chip active" data-category="all">All items (@Model.TotalItems)</button>
+                @foreach (var category in Model.Categories)
+                {
+                    <button class="filter-chip" data-category="@category.Slug">@category.Name (@category.ItemCount)</button>
+                }
             </div>
         </div>
     </div>
@@ -41,12 +76,14 @@
     <div class="panel-header">
         <div>
             <h5 class="panel-title">All menu items</h5>
-            <p class="panel-subtitle">6 items across pizzas, sides, drinks and desserts</p>
+            <p class="panel-subtitle">@Model.TotalItems items across @categoryNames</p>
         </div>
-        <span class="badge tag-soft"><i class="bi bi-check2-circle me-1"></i> 5 in stock</span>
+        <span class="badge tag-soft" id="availableCount" data-count="@Model.AvailableItems">
+            <i class="bi bi-check2-circle me-1"></i> @Model.AvailableItems in stock
+        </span>
     </div>
     <div class="table-responsive">
-        <table class="table align-middle table-hover mb-0" id="menuTable">
+        <table class="table align-middle table-hover mb-0 menu-table" id="menuTable">
             <thead>
                 <tr>
                     <th>Item</th>
@@ -58,150 +95,81 @@
                 </tr>
             </thead>
             <tbody>
-                <tr data-category="Pizzas">
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Pepperoni Feast">
-                            <div>
-                                <div class="fw-semibold">Pepperoni Feast</div>
-                                <small class="text-muted">Double pepperoni, mozzarella, tomato sauce</small>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No menu items yet. Add your first item to get started.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model.Items)
+                {
+                    <tr data-category="@item.CategorySlug" data-id="@item.id">
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@item.ImageSrc"
+                                     class="item-img"
+                                     alt="@item.Name"
+                                     loading="lazy"
+                                     onerror="this.onerror=null;this.src='/images/menu-placeholder.svg';">
+                                <div>
+                                    <div class="fw-semibold">@item.Name</div>
+                                    <small class="text-muted">@(string.IsNullOrWhiteSpace(item.Description) ? "No description provided" : item.Description)</small>
+                                </div>
                             </div>
-                        </div>
-                    </td>
-                    <td><span class="badge tag-soft">Pizzas</span></td>
-                    <td class="fw-bold">$14.99</td>
-                    <td><span class="badge tag-hot">Hot</span></td>
-                    <td>
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock1">
-                            <label class="form-check-label small" for="stock1">In Stock</label>
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
-                    </td>
-                </tr>
-                <tr data-category="Pizzas">
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Margherita Classic">
-                            <div>
-                                <div class="fw-semibold">Margherita Classic</div>
-                                <small class="text-muted">Fresh basil, mozzarella, olive oil</small>
+                        </td>
+                        <td><span class="badge tag-soft">@item.CategoryName</span></td>
+                        <td class="fw-bold">₹@item.Price</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(item.Tag))
+                            {
+                                <span class="badge @tagClass(item.Tag)">@item.Tag</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input stock-toggle"
+                                       type="checkbox"
+                                       id="stock-@item.id"
+                                       checked="@(item.IsAvailable ? "checked" : null)"
+                                       onchange="toggleAvailability(@item.id, this)">
+                                <label class="form-check-label small" for="stock-@item.id">
+                                    @(item.IsAvailable ? "In Stock" : "Out of Stock")
+                                </label>
                             </div>
-                        </div>
-                    </td>
-                    <td><span class="badge tag-soft">Pizzas</span></td>
-                    <td class="fw-bold">$12.50</td>
-                    <td><span class="badge tag-veg">Veg</span></td>
-                    <td>
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock2">
-                            <label class="form-check-label small" for="stock2">In Stock</label>
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
-                    </td>
-                </tr>
-                <tr data-category="Pizzas">
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=100&auto=format&fit=crop&q=60" class="item-img" alt="BBQ Chicken Supreme">
-                            <div>
-                                <div class="fw-semibold">BBQ Chicken Supreme</div>
-                                <small class="text-muted">Grilled chicken, red onions, smoked bacon</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td><span class="badge tag-soft">Pizzas</span></td>
-                    <td class="fw-bold">$16.20</td>
-                    <td><span class="text-muted">—</span></td>
-                    <td>
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock3">
-                            <label class="form-check-label small" for="stock3">In Stock</label>
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
-                    </td>
-                </tr>
-                <tr data-category="Sides">
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Garlic Breadsticks">
-                            <div>
-                                <div class="fw-semibold">Garlic Breadsticks</div>
-                                <small class="text-muted">Baked dough brushed with garlic butter</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td><span class="badge tag-soft">Sides</span></td>
-                    <td class="fw-bold">$5.99</td>
-                    <td><span class="badge bg-secondary">Side</span></td>
-                    <td>
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input stock-toggle" type="checkbox" id="stock4">
-                            <label class="form-check-label small" for="stock4">Out of Stock</label>
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
-                    </td>
-                </tr>
-                <tr data-category="Drinks">
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Coca-Cola Can">
-                            <div>
-                                <div class="fw-semibold">Coca-Cola (330ml)</div>
-                                <small class="text-muted">Chilled original taste soft drink</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td><span class="badge tag-soft">Drinks</span></td>
-                    <td class="fw-bold">$2.50</td>
-                    <td><span class="text-muted">—</span></td>
-                    <td>
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock5">
-                            <label class="form-check-label small" for="stock5">In Stock</label>
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
-                    </td>
-                </tr>
-                <tr data-category="Desserts">
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=100&auto=format&fit=crop&q=60" class="item-img" alt="Choco Lava Cake">
-                            <div>
-                                <div class="fw-semibold">Choco Lava Cake</div>
-                                <small class="text-muted">Warm chocolate cake with molten center</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td><span class="badge tag-soft">Desserts</span></td>
-                    <td class="fw-bold">$4.99</td>
-                    <td><span class="badge tag-popular">Popular</span></td>
-                    <td>
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input stock-toggle" type="checkbox" checked id="stock6">
-                            <label class="form-check-label small" for="stock6">In Stock</label>
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
-                    </td>
-                </tr>
+                        </td>
+                        <td class="text-end">
+                            <button type="button"
+                                    class="icon-btn me-1"
+                                    title="Edit"
+                                    data-id="@item.id"
+                                    data-name="@item.Name"
+                                    data-description="@item.Description"
+                                    data-price="@item.Price"
+                                    data-category-id="@item.CategoryId"
+                                    data-image-url="@item.ImageUrl"
+                                    data-image-path="@item.ImagePath"
+                                    data-image-src="@item.ImageSrc"
+                                    data-has-upload="@(string.IsNullOrWhiteSpace(item.ImagePath) ? "false" : "true")"
+                                    data-tag="@item.Tag"
+                                    data-available="@item.IsAvailable.ToString().ToLowerInvariant()"
+                                    data-display-order="@item.DisplayOrder"
+                                    onclick="openEditItem(this)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <form asp-controller="Menu" asp-action="DeleteItem" method="post" class="d-inline" onsubmit="return confirm('Remove this item from the menu?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.id" />
+                                <button class="icon-btn danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
             </tbody>
         </table>
     </div>
@@ -215,39 +183,64 @@
                 <h5 class="modal-title">Add new menu item</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="addItemForm" onsubmit="handleAddItem(event)">
+            <form asp-controller="Menu" asp-action="CreateItem" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
                 <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
                     <div class="mb-3">
                         <label for="newItemName" class="form-label">Item name</label>
-                        <input type="text" class="form-control" id="newItemName" required placeholder="e.g., Veggie Supreme">
+                        <input type="text" class="form-control" id="newItemName" name="Name" required maxlength="100" placeholder="e.g., Veggie Supreme">
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label for="newItemCategory" class="form-label">Category</label>
-                            <select class="form-select" id="newItemCategory" required>
-                                <option value="Pizzas">Pizzas</option>
-                                <option value="Sides">Sides</option>
-                                <option value="Drinks">Drinks</option>
-                                <option value="Desserts">Desserts</option>
+                            <select class="form-select" id="newItemCategory" name="CategoryId" required>
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <option value="@category.id">@category.Name</option>
+                                }
                             </select>
                         </div>
                         <div class="col-6">
-                            <label for="newItemPrice" class="form-label">Price ($)</label>
-                            <input type="number" step="0.01" min="0" class="form-control" id="newItemPrice" required placeholder="13.50">
+                            <label for="newItemPrice" class="form-label">Price (₹)</label>
+                            <input type="number" step="1" min="1" class="form-control" id="newItemPrice" name="Price" required placeholder="15">
                         </div>
                     </div>
                     <div class="mb-3">
                         <label for="newItemDesc" class="form-label">Description</label>
-                        <textarea class="form-control" id="newItemDesc" rows="2" placeholder="Brief ingredient list..."></textarea>
+                        <textarea class="form-control" id="newItemDesc" name="Description" rows="2" maxlength="300" placeholder="Brief ingredient list..."></textarea>
                     </div>
-                    <div class="mb-0">
-                        <label for="newItemTag" class="form-label">Tag (optional)</label>
-                        <select class="form-select" id="newItemTag">
-                            <option value="">None</option>
-                            <option value="Hot">Hot</option>
-                            <option value="Veg">Veg</option>
-                            <option value="Popular">Popular</option>
-                        </select>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="newItemTag" class="form-label">Tag (optional)</label>
+                            <select class="form-select" id="newItemTag" name="Tag">
+                                <option value="">None</option>
+                                @foreach (var tag in tagOptions)
+                                {
+                                    <option value="@tag">@tag</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label for="newItemDisplayOrder" class="form-label">Display order</label>
+                            <input type="number" min="0" class="form-control" id="newItemDisplayOrder" name="DisplayOrder" value="0">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newItemImageUrl" class="form-label">Image URL (optional)</label>
+                        <input type="text" inputmode="url" class="form-control" id="newItemImageUrl" name="ImageUrl" maxlength="500" placeholder="https://... or /images/...">
+                        <div class="form-text">External or site-relative image link.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newItemImageFile" class="form-label">Upload image (optional)</label>
+                        <input type="file" class="form-control" id="newItemImageFile" name="ImageFile" accept=".jpg,.jpeg,.png,.gif,.webp" data-preview="newImagePreview">
+                        <div class="form-text">JPG, PNG, GIF or WebP · max 2 MB. An uploaded file is shown before the URL.</div>
+                        @Html.ValidationMessage("ImageFile", null, new { @class = "text-danger small d-block" })
+                        <img id="newImagePreview" class="image-preview d-none" alt="Selected image preview">
+                    </div>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="newItemAvailable" name="IsAvailable" value="true" checked>
+                        <label class="form-check-label" for="newItemAvailable">Available to order</label>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -259,15 +252,110 @@
     </div>
 </div>
 
+<!-- Edit Item Modal -->
+<div class="modal fade" id="editItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit menu item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Menu" asp-action="UpdateItem" method="post" id="editItemForm" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editItemId" />
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                    <div class="mb-3">
+                        <label for="editItemName" class="form-label">Item name</label>
+                        <input type="text" class="form-control" id="editItemName" name="Name" required maxlength="100">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="editItemCategory" class="form-label">Category</label>
+                            <select class="form-select" id="editItemCategory" name="CategoryId" required>
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <option value="@category.id">@category.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label for="editItemPrice" class="form-label">Price (₹)</label>
+                            <input type="number" step="1" min="1" class="form-control" id="editItemPrice" name="Price" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editItemDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="editItemDescription" name="Description" rows="2" maxlength="300"></textarea>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="editItemTag" class="form-label">Tag (optional)</label>
+                            <select class="form-select" id="editItemTag" name="Tag">
+                                <option value="">None</option>
+                                @foreach (var tag in tagOptions)
+                                {
+                                    <option value="@tag">@tag</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label for="editItemDisplayOrder" class="form-label">Display order</label>
+                            <input type="number" min="0" class="form-control" id="editItemDisplayOrder" name="DisplayOrder">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editItemImageUrl" class="form-label">Image URL (optional)</label>
+                        <input type="text" inputmode="url" class="form-control" id="editItemImageUrl" name="ImageUrl" maxlength="500">
+                        <div class="form-text">Used when no uploaded image is present.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editItemImageFile" class="form-label">Replace with uploaded image</label>
+                        <input type="file" class="form-control" id="editItemImageFile" name="ImageFile" accept=".jpg,.jpeg,.png,.gif,.webp">
+                        <div class="form-text">JPG, PNG, GIF or WebP · max 2 MB.</div>
+                        @Html.ValidationMessage("ImageFile", null, new { @class = "text-danger small d-block" })
+                        <img id="editImagePreview" class="image-preview" alt="Current image preview">
+                        <div class="form-check mt-2 d-none" id="editRemoveImageWrap">
+                            <input class="form-check-input" type="checkbox" id="editRemoveUploadedImage" name="RemoveUploadedImage" value="true">
+                            <label class="form-check-label" for="editRemoveUploadedImage">Remove uploaded image</label>
+                        </div>
+                    </div>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="editItemAvailable" name="IsAvailable" value="true">
+                        <label class="form-check-label" for="editItemAvailable">Available to order</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script>
         (function () {
             const table = document.getElementById('menuTable');
             const search = document.getElementById('menuSearch');
+            const availableCount = document.getElementById('availableCount');
 
-            const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[c]));
+            function applyCategoryFilter(category) {
+                if (!table) return;
+                table.querySelectorAll('tbody tr').forEach(row => {
+                    const matches = category === 'all' || row.getAttribute('data-category') === category;
+                    row.style.display = matches ? '' : 'none';
+                });
+            }
+
+            document.querySelectorAll('#menuFilters .filter-chip').forEach(chip => {
+                chip.addEventListener('click', function () {
+                    document.querySelectorAll('#menuFilters .filter-chip').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    applyCategoryFilter(this.dataset.category || 'all');
+                });
+            });
 
             if (search && table) {
                 search.addEventListener('keyup', function () {
@@ -278,80 +366,132 @@
                 });
             }
 
-            window.filterMenu = function (category, btn) {
-                document.querySelectorAll('#menuFilters .filter-chip').forEach(chip => chip.classList.remove('active'));
-                btn.classList.add('active');
+            function antiforgeryToken() {
+                return document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+            }
 
-                if (!table) return;
-                table.querySelectorAll('tbody tr').forEach(row => {
-                    const matches = category === 'all' || row.getAttribute('data-category') === category;
-                    row.style.display = matches ? '' : 'none';
+            window.toggleAvailability = function (id, checkbox) {
+                const label = checkbox.closest('.form-check')?.querySelector('.form-check-label');
+                const previous = !checkbox.checked;
+                const body = new URLSearchParams({
+                    id: String(id),
+                    isAvailable: String(checkbox.checked)
+                });
+
+                fetch('/Menu/ToggleAvailability', {
+                    method: 'POST',
+                    headers: {
+                        'RequestVerificationToken': antiforgeryToken(),
+                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                    },
+                    body
+                }).then(response => {
+                    if (!response.ok) throw new Error('Request failed');
+                    return response.json();
+                }).then(data => {
+                    if (label) label.innerText = data.isAvailable ? 'In Stock' : 'Out of Stock';
+                    if (availableCount) {
+                        const next = Number(availableCount.dataset.count || 0) + (data.isAvailable ? 1 : -1);
+                        availableCount.dataset.count = String(Math.max(0, next));
+                        availableCount.innerHTML = '<i class="bi bi-check2-circle me-1"></i> ' + Math.max(0, next) + ' in stock';
+                    }
+                }).catch(() => {
+                    checkbox.checked = previous;
+                    if (label) label.innerText = previous ? 'In Stock' : 'Out of Stock';
                 });
             };
 
-            document.addEventListener('change', function (e) {
-                if (e.target.classList.contains('stock-toggle')) {
-                    const label = e.target.closest('.form-check')?.querySelector('.form-check-label');
-                    if (label) label.innerText = e.target.checked ? 'In Stock' : 'Out of Stock';
+            const DEFAULT_IMAGE = '/images/menu-placeholder.svg';
+            const newImageFile = document.getElementById('newItemImageFile');
+            const newImagePreview = document.getElementById('newImagePreview');
+            const editImageFile = document.getElementById('editItemImageFile');
+            const editImageUrl = document.getElementById('editItemImageUrl');
+            const editImagePreview = document.getElementById('editImagePreview');
+            const editRemoveWrap = document.getElementById('editRemoveImageWrap');
+            const editRemoveCheckbox = document.getElementById('editRemoveUploadedImage');
+
+            let currentEditImage = DEFAULT_IMAGE;
+            let currentEditHasUpload = false;
+
+            function setPreview(image, src) {
+                if (!image) return;
+                if (src) {
+                    image.src = src;
+                    image.classList.remove('d-none');
+                } else {
+                    image.removeAttribute('src');
+                    image.classList.add('d-none');
                 }
+            }
+
+            if (newImageFile) {
+                newImageFile.addEventListener('change', function () {
+                    const file = this.files && this.files[0];
+                    setPreview(newImagePreview, file ? URL.createObjectURL(file) : '');
+                });
+            }
+
+            function refreshEditPreview() {
+                const file = editImageFile && editImageFile.files && editImageFile.files[0];
+                if (file) {
+                    setPreview(editImagePreview, URL.createObjectURL(file));
+                    return;
+                }
+
+                if (editRemoveCheckbox && editRemoveCheckbox.checked) {
+                    setPreview(editImagePreview, (editImageUrl?.value || '').trim() || DEFAULT_IMAGE);
+                    return;
+                }
+
+                setPreview(editImagePreview, currentEditImage || DEFAULT_IMAGE);
+            }
+
+            editImageFile?.addEventListener('change', refreshEditPreview);
+            editRemoveCheckbox?.addEventListener('change', refreshEditPreview);
+            editImageUrl?.addEventListener('input', function () {
+                if (editRemoveCheckbox?.checked) refreshEditPreview();
             });
 
-            window.deleteRow = function (btn) {
-                if (confirm('Are you sure you want to remove this item from the menu?')) {
-                    btn.closest('tr')?.remove();
-                }
+            window.openEditItem = function (button) {
+                const data = button.dataset;
+                document.getElementById('editItemId').value = data.id || '';
+                document.getElementById('editItemName').value = data.name || '';
+                document.getElementById('editItemDescription').value = data.description || '';
+                document.getElementById('editItemPrice').value = data.price || '';
+                document.getElementById('editItemCategory').value = data.categoryId || '';
+                document.getElementById('editItemImageUrl').value = data.imageUrl || '';
+                document.getElementById('editItemTag').value = data.tag || '';
+                document.getElementById('editItemDisplayOrder').value = data.displayOrder || '0';
+                document.getElementById('editItemAvailable').checked = data.available === 'true';
+
+                currentEditImage = data.imageSrc || data.imageUrl || DEFAULT_IMAGE;
+                currentEditHasUpload = data.hasUpload === 'true';
+
+                if (editImageFile) editImageFile.value = '';
+                if (editRemoveCheckbox) editRemoveCheckbox.checked = false;
+                if (editRemoveWrap) editRemoveWrap.classList.toggle('d-none', !currentEditHasUpload);
+                setPreview(editImagePreview, currentEditImage);
+
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('editItemModal')).show();
             };
 
-            window.handleAddItem = function (event) {
-                event.preventDefault();
+            const toastElement = document.getElementById('menuToast');
+            if (toastElement) {
+                bootstrap.Toast.getOrCreateInstance(toastElement).show();
+            }
 
-                const name = document.getElementById('newItemName').value.trim();
-                const category = document.getElementById('newItemCategory').value;
-                const price = parseFloat(document.getElementById('newItemPrice').value).toFixed(2);
-                const desc = document.getElementById('newItemDesc').value.trim() || 'No description provided';
-                const tag = document.getElementById('newItemTag').value;
+            @if (openAddModal)
+            {
+                <text>bootstrap.Modal.getOrCreateInstance(document.getElementById('addItemModal')).show();</text>
+            }
 
-                let badgeHTML = '<span class="text-muted">—</span>';
-                if (tag === 'Hot') badgeHTML = '<span class="badge tag-hot">Hot</span>';
-                else if (tag === 'Veg') badgeHTML = '<span class="badge tag-veg">Veg</span>';
-                else if (tag === 'Popular') badgeHTML = '<span class="badge tag-popular">Popular</span>';
-
-                const tbody = document.querySelector('#menuTable tbody');
-                const newRow = document.createElement('tr');
-                newRow.setAttribute('data-category', category);
-                const stockId = 'stock' + Date.now();
-
-                newRow.innerHTML = `
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=100&auto=format&fit=crop&q=60" class="item-img" alt="${escapeHtml(name)}">
-                            <div>
-                                <div class="fw-semibold">${escapeHtml(name)}</div>
-                                <small class="text-muted">${escapeHtml(desc)}</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td><span class="badge tag-soft">${escapeHtml(category)}</span></td>
-                    <td class="fw-bold">$${price}</td>
-                    <td>${badgeHTML}</td>
-                    <td>
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input stock-toggle" type="checkbox" checked id="${stockId}">
-                            <label class="form-check-label small" for="${stockId}">In Stock</label>
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <button class="icon-btn me-1" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="icon-btn danger" title="Delete" onclick="deleteRow(this)"><i class="bi bi-trash"></i></button>
-                    </td>`;
-
-                tbody.prepend(newRow);
-
-                const modalElement = document.getElementById('addItemModal');
-                const modal = bootstrap.Modal.getInstance(modalElement);
-                if (modal) modal.hide();
-                document.getElementById('addItemForm').reset();
-            };
+            @if (openEditItemId > 0)
+            {
+                <text>
+                const editButton = document.querySelector('#menuTable button[data-id="@openEditItemId"]');
+                if (editButton) window.openEditItem(editButton);
+                </text>
+            }
         })();
     </script>
 }

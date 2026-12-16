@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="Slice & Co. menu placeholder">
+  <rect width="600" height="400" fill="#faf5ec"/>
+  <circle cx="300" cy="178" r="104" fill="#f0a63c" opacity="0.18"/>
+  <path d="M300 92 L392 268 A106 106 0 0 1 208 268 Z" fill="#c63d1c"/>
+  <path d="M300 92 L300 288 A100 100 0 0 1 214 272 Z" fill="#e05a37" opacity="0.55"/>
+  <circle cx="270" cy="205" r="10" fill="#faf5ec"/>
+  <circle cx="330" cy="228" r="8" fill="#faf5ec"/>
+  <circle cx="302" cy="258" r="7" fill="#faf5ec"/>
+  <circle cx="345" cy="178" r="7" fill="#4f7a3a"/>
+  <circle cx="258" cy="245" r="6" fill="#4f7a3a"/>
+  <text x="300" y="342" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#241b15">Slice &amp; Co.</text>
+  <text x="300" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" letter-spacing="2" fill="#8a7a6b">FRESH FROM THE OVEN</text>
+</svg>

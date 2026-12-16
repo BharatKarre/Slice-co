@@ -8,7 +8,9 @@
 
     var isAuthPage = IsAction("Auth", "Login", "Register", "CreateUser", "LoginUser");
     var isLandingPage = IsAction("Dashboard", "Landing");
-    var isCustomerPage = isLandingPage || IsAction("Auth", "Profile");
+    var isCustomerPage = isLandingPage
+        || IsAction("Auth", "Profile")
+        || IsAction("Orders", "MyOrders", "PlaceOrder", "CancelOrder");
     var isErrorPage = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase)
         || string.Equals(currentController, "Shared", StringComparison.OrdinalIgnoreCase);
     var isAdminPage = !isAuthPage && !isCustomerPage && !isErrorPage;
@@ -161,6 +163,7 @@
                         <ul class="footer-link-list">
                             <li><a href="#menu">Our menu</a></li>
                             <li><a href="#tracker">Track an order</a></li>
+                            <li><a asp-controller="Orders" asp-action="MyOrders">My orders</a></li>
                             <li><a asp-controller="Auth" asp-action="Login">Sign in</a></li>
                             <li><a asp-controller="Auth" asp-action="LogoutUser">Sign out</a></li>
                         </ul>

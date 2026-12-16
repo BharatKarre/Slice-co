@@ -1,6 +1,9 @@
-﻿@{
+﻿@model SliceAndCo.Dtos.DashboardDto
+@{
     ViewData["Title"] = "Overview";
     var greeting = DateTime.Now.Hour < 12 ? "Good morning" : DateTime.Now.Hour < 17 ? "Good afternoon" : "Good evening";
+    var ordersTrendIcon = Model.OrdersTrend > 0 ? "bi-arrow-up-right" : Model.OrdersTrend < 0 ? "bi-arrow-down-right" : "bi-dash";
+    var revenueTrendIcon = Model.RevenueTrend > 0 ? "bi-arrow-up-right" : Model.RevenueTrend < 0 ? "bi-arrow-down-right" : "bi-dash";
 }
 
 <div class="page-header">
@@ -21,21 +24,21 @@
         <div class="stat-card">
             <div class="stat-top">
                 <div class="stat-icon tile-brand"><i class="bi bi-bag-check"></i></div>
-                <span class="stat-trend trend-up"><i class="bi bi-arrow-up-right"></i> 12.4%</span>
+                <span class="stat-trend @Model.OrdersTrendClass"><i class="bi @ordersTrendIcon"></i> @Model.OrdersTrendLabel</span>
             </div>
             <p class="stat-label">Today's orders</p>
-            <h3 class="stat-value">128</h3>
+            <h3 class="stat-value">@Model.TodayOrders</h3>
         </div>
     </div>
 
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="stat-card">
             <div class="stat-top">
-                <div class="stat-icon tile-gold"><i class="bi bi-currency-dollar"></i></div>
-                <span class="stat-trend trend-up"><i class="bi bi-arrow-up-right"></i> 8.1%</span>
+                <div class="stat-icon tile-gold"><i class="bi bi-currency-rupee"></i></div>
+                <span class="stat-trend @Model.RevenueTrendClass"><i class="bi @revenueTrendIcon"></i> @Model.RevenueTrendLabel</span>
             </div>
-            <p class="stat-label">Total revenue</p>
-            <h3 class="stat-value">$2,840</h3>
+            <p class="stat-label">Today's revenue</p>
+            <h3 class="stat-value">₹@Model.TodayRevenue.ToString("N0")</h3>
         </div>
     </div>
 
@@ -43,10 +46,10 @@
         <div class="stat-card">
             <div class="stat-top">
                 <div class="stat-icon tile-green"><i class="bi bi-fire"></i></div>
-                <span class="stat-trend"><i class="bi bi-clock-history"></i> ~18 min</span>
+                <span class="stat-trend trend-flat"><i class="bi bi-clock-history"></i> @Model.Pending pending</span>
             </div>
             <p class="stat-label">In the kitchen</p>
-            <h3 class="stat-value">9</h3>
+            <h3 class="stat-value">@Model.InKitchen</h3>
         </div>
     </div>
 
@@ -54,10 +57,10 @@
         <div class="stat-card">
             <div class="stat-top">
                 <div class="stat-icon tile-blue"><i class="bi bi-truck"></i></div>
-                <span class="stat-trend trend-flat"><i class="bi bi-geo-alt"></i> 4 drivers</span>
+                <span class="stat-trend trend-flat"><i class="bi bi-check2-circle"></i> @Model.CompletedToday completed today</span>
             </div>
             <p class="stat-label">Out for delivery</p>
-            <h3 class="stat-value">14</h3>
+            <h3 class="stat-value">@Model.OutForDelivery</h3>
         </div>
     </div>
 </div>
@@ -86,46 +89,29 @@
             <div class="panel-header">
                 <div>
                     <h5 class="panel-title">Popular items</h5>
-                    <p class="panel-subtitle">Best sellers in the last 24 hours</p>
+                    <p class="panel-subtitle">Best sellers across your orders</p>
                 </div>
             </div>
             <div class="panel-body pt-0">
-                <div class="popular-item">
-                    <div class="popular-thumb">🍕</div>
-                    <div class="popular-meta">
-                        <div class="popular-name">Pepperoni Feast</div>
-                        <div class="popular-sub">Large · 14 inch</div>
-                        <div class="popular-bar"><span style="width: 84%;"></span></div>
-                    </div>
-                    <div class="popular-sold">42</div>
-                </div>
-                <div class="popular-item">
-                    <div class="popular-thumb">🧄</div>
-                    <div class="popular-meta">
-                        <div class="popular-name">Garlic breadsticks</div>
-                        <div class="popular-sub">Sides &amp; dips</div>
-                        <div class="popular-bar"><span style="width: 100%;"></span></div>
-                    </div>
-                    <div class="popular-sold">58</div>
-                </div>
-                <div class="popular-item">
-                    <div class="popular-thumb">🍅</div>
-                    <div class="popular-meta">
-                        <div class="popular-name">Margherita Classic</div>
-                        <div class="popular-sub">Medium · 12 inch</div>
-                        <div class="popular-bar"><span style="width: 62%;"></span></div>
-                    </div>
-                    <div class="popular-sold">31</div>
-                </div>
-                <div class="popular-item">
-                    <div class="popular-thumb">🍗</div>
-                    <div class="popular-meta">
-                        <div class="popular-name">BBQ Chicken Special</div>
-                        <div class="popular-sub">Large · 14 inch</div>
-                        <div class="popular-bar"><span style="width: 50%;"></span></div>
-                    </div>
-                    <div class="popular-sold">25</div>
-                </div>
+                @if (Model.PopularItems.Count > 0)
+                {
+                    foreach (var item in Model.PopularItems)
+                    {
+                        <div class="popular-item">
+                            <div class="popular-thumb">@item.Icon</div>
+                            <div class="popular-meta">
+                                <div class="popular-name">@item.Name</div>
+                                <div class="popular-sub">@item.Subtitle</div>
+                                <div class="popular-bar"><span style="width: @(item.SharePercent)%;"></span></div>
+                            </div>
+                            <div class="popular-sold">@item.Quantity</div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted text-center py-4 mb-0">No sales yet — popular items will appear after the first order.</p>
+                }
             </div>
         </div>
     </div>
@@ -155,38 +141,26 @@
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td class="fw-bold order-ref">#SC-1082</td>
-                    <td>Alex Johnson</td>
-                    <td class="text-muted">1× Large Pepperoni, 1× Coke</td>
-                    <td class="fw-bold">$24.50</td>
-                    <td><span class="status-badge status-baking">Baking</span></td>
-                    <td class="text-end"><a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-soft">Manage</a></td>
-                </tr>
-                <tr>
-                    <td class="fw-bold order-ref">#SC-1081</td>
-                    <td>Sarah Parker</td>
-                    <td class="text-muted">2× Medium Margherita</td>
-                    <td class="fw-bold">$32.00</td>
-                    <td><span class="status-badge status-delivery">Out for delivery</span></td>
-                    <td class="text-end"><a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-soft">Manage</a></td>
-                </tr>
-                <tr>
-                    <td class="fw-bold order-ref">#SC-1080</td>
-                    <td>Mike Miller</td>
-                    <td class="text-muted">1× BBQ Chicken, Garlic Bread</td>
-                    <td class="fw-bold">$28.99</td>
-                    <td><span class="status-badge status-completed">Ready for pickup</span></td>
-                    <td class="text-end"><a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-soft">Manage</a></td>
-                </tr>
-                <tr>
-                    <td class="fw-bold order-ref">#SC-1079</td>
-                    <td>Emma Watson</td>
-                    <td class="text-muted">1× Veggie Supreme</td>
-                    <td class="fw-bold">$18.50</td>
-                    <td><span class="status-badge status-pending">Order received</span></td>
-                    <td class="text-end"><a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-soft">Manage</a></td>
-                </tr>
+                @if (Model.ActiveOrders.Count > 0)
+                {
+                    foreach (var order in Model.ActiveOrders)
+                    {
+                        <tr>
+                            <td class="fw-bold order-ref">#@order.OrderNumber</td>
+                            <td>@order.CustomerName</td>
+                            <td class="text-muted">@order.ItemsSummary</td>
+                            <td class="fw-bold">₹@order.Total.ToString("N0")</td>
+                            <td><span class="status-badge @order.StatusClass">@order.Status</span></td>
+                            <td class="text-end"><a asp-controller="Orders" asp-action="Orders" class="btn btn-sm btn-soft">Manage</a></td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No active orders right now — new orders will show up here.</td>
+                    </tr>
+                }
             </tbody>
         </table>
     </div>
@@ -199,6 +173,9 @@
             const canvas = document.getElementById('salesChart');
             if (!canvas || typeof Chart === 'undefined') return;
 
+            const labels = @Json.Serialize(Model.SalesLabels);
+            const values = @Json.Serialize(Model.SalesValues);
+
             const ctx = canvas.getContext('2d');
             const fill = ctx.createLinearGradient(0, 0, 0, 300);
             fill.addColorStop(0, 'rgba(198, 61, 28, .26)');
@@ -207,10 +184,10 @@
             new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: ['11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM', '6 PM', '7 PM', '8 PM'],
+                    labels: labels,
                     datasets: [{
-                        label: 'Hourly sales ($)',
-                        data: [120, 350, 420, 200, 180, 220, 480, 590, 610, 400],
+                        label: 'Hourly sales (₹)',
+                        data: values,
                         borderColor: '#c63d1c',
                         backgroundColor: fill,
                         fill: true,
@@ -234,7 +211,7 @@
                             padding: 12,
                             cornerRadius: 10,
                             displayColors: false,
-                            callbacks: { label: (item) => ' $' + item.parsed.y }
+                            callbacks: { label: (item) => ' ₹' + item.parsed.y }
                         }
                     },
                     scales: {
@@ -245,7 +222,7 @@
                         y: {
                             beginAtZero: true,
                             grid: { color: 'rgba(234, 223, 206, .65)' },
-                            ticks: { color: '#8a7a6b', font: { size: 11 }, callback: (value) => '$' + value }
+                            ticks: { color: '#8a7a6b', font: { size: 11 }, callback: (value) => '₹' + value }
                         }
                     }
                 }

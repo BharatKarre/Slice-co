@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace SliceAndCo.Dtos
 {
     public class CustomerDto
@@ -28,5 +30,20 @@ namespace SliceAndCo.Dtos
         public int ActiveThisMonth { get; set; }
         public int VipMembers { get; set; }
         public decimal AvgSpend { get; set; }
+    }
+
+    public class CreateCustomerDto
+    {
+        [Required, StringLength(120)]
+        public string FullName { get; set; } = null!;
+
+        [Required, EmailAddress, StringLength(200)]
+        public string Email { get; set; } = null!;
+
+        [Required, StringLength(30)]
+        public string Phone { get; set; } = null!;
+
+        [StringLength(400)]
+        public string? Address { get; set; }
     }
 }

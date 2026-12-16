@@ -88,7 +88,7 @@ namespace SliceAndCo.Controllers
             var userExists = await _context.Users.FirstOrDefaultAsync(u => u.Email == userDto.Email && u.Password == userDto.Password);
             if (userExists != null)
             {
-                var token = GenerateJwtToken(userDto);
+                var token = GenerateJwtToken(userExists);
 
                 if (string.IsNullOrEmpty(token))
                     throw new InvalidOperationException("Error occured while generating token.");
@@ -107,22 +107,7 @@ namespace SliceAndCo.Controllers
                 }
                 else
                 {
-                    UserDto userDtoForRedirect = new UserDto
-                    {
-                        id = userExists.id,
-                        FirstName = userExists.FirstName,
-                        LastName = userExists.LastName,
-                        UserName = userExists.UserName,
-                        Email = userExists.Email,
-                        Password = userExists.Password,
-                        Phone = userExists.Phone,
-                        Admin = userExists.Admin,
-                        Active = userExists.Active,
-                        CreatedAt = userExists.CreatedAt,
-                        UpdatedAt = userExists.UpdatedAt,
-                        Remarks = userExists.Remarks
-                    };
-                    return RedirectToAction("Landing", "Dashboard", userDtoForRedirect);
+                    return RedirectToAction("Landing", "Dashboard", new { id = userExists.id });
                 }
 
             }
@@ -151,6 +136,15 @@ namespace SliceAndCo.Controllers
                 return NotFound();
             }
             var userAddresses = await _context.Addresses.Where(a => a.UserId == userId).ToListAsync();
+
+            var billableOrders = _context.Orders
+                .Where(o => o.UserId == userId && o.Status != OrderStatuses.Cancelled);
+            var totalOrders = await billableOrders.CountAsync();
+            var totalSpent = await billableOrders.SumAsync(o => (int?)o.Total) ?? 0;
+            var lastOrderedAt = await billableOrders
+                .OrderByDescending(o => o.CreatedAt)
+                .Select(o => (DateTime?)o.CreatedAt)
+                .FirstOrDefaultAsync();
 
             // Map addresses to DTOs
             var addressDtos = userAddresses.Select(a => new AddressDto
@@ -182,9 +176,11 @@ namespace SliceAndCo.Controllers
                 UpdatedAt = userExists.UpdatedAt,
                 Remarks = userExists.Remarks,
                 JoinedDate = userExists.CreatedAt.ToString("MMM yyyy"),
-                TotalOrders = 0,
-                TotalSpent = 0,
-                LastOrdered = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm"),
+                TotalOrders = totalOrders,
+                TotalSpent = totalSpent,
+                LastOrdered = lastOrderedAt.HasValue
+                    ? lastOrderedAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                    : "No orders yet",
                 Addresses = addressDtos
             };
 
@@ -297,26 +293,10 @@ namespace SliceAndCo.Controllers
             var userExists = await _context.Users.FirstOrDefaultAsync(u => u.id == id);
             if (userExists == null) return NotFound();
 
-            var userDtoForRedirect = new UserDto
-            {
-                id = userExists.id,
-                FirstName = userExists.FirstName,
-                LastName = userExists.LastName,
-                UserName = userExists.UserName,
-                Email = userExists.Email,
-                Password = userExists.Password,
-                Phone = userExists.Phone,
-                Admin = userExists.Admin,
-                Active = userExists.Active,
-                CreatedAt = userExists.CreatedAt,
-                UpdatedAt = userExists.UpdatedAt,
-                Remarks = userExists.Remarks
-            };
-
-            return RedirectToAction("Landing", "Dashboard", userDtoForRedirect);
+            return RedirectToAction("Landing", "Dashboard", new { id = userExists.id });
         }
 
-        private string GenerateJwtToken(UserDto userDto)
+        private string GenerateJwtToken(UserModel user)
         {
             // Implementation for generating JWT token
             // You can use libraries like System.IdentityModel.Tokens.Jwt to create the token
@@ -326,12 +306,14 @@ namespace SliceAndCo.Controllers
                 throw new InvalidOperationException("JWT secret is not configured.");
             var key = System.Text.Encoding.UTF8.GetBytes(secret);
 
-            // Make sure to include necessary claims and sign the token with a secret key
+            // Include role information so admin-only pages can be authorized.
             var tokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
             {
                 Subject = new System.Security.Claims.ClaimsIdentity(new[]
                 {
-                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, userDto.Email)
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, user.id.ToString()),
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, user.Email),
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, user.Admin ? "Admin" : "Customer")
                 }),
                 Expires = DateTime.UtcNow.AddMinutes(30), // Set token expiration time
                 SigningCredentials = new Microsoft.IdentityModel.Tokens.SigningCredentials(

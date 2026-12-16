@@ -1,0 +1,160 @@
+@model List<SliceAndCo.Dtos.OrderDto>
+@{
+    ViewData["Title"] = "My orders";
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0";
+    var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "My account";
+    var successMessage = ViewBag.SuccessMessage as string;
+    var errorMessage = ViewBag.ErrorMessage as string;
+}
+
+<nav class="profile-nav py-2">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+        <a asp-controller="Auth" asp-action="BacktoLanding" asp-route-id="@userId" class="brand-lockup text-decoration-none">
+            <span class="brand-mark">🍕</span>
+            <span>
+                <span class="brand-name">Slice &amp; Co.</span>
+                <span class="brand-sub">Wood-fired pizzeria</span>
+            </span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small d-none d-md-inline">@email</span>
+            <a class="btn btn-sm btn-soft" asp-controller="Auth" asp-action="BacktoLanding" asp-route-id="@userId">
+                <i class="bi bi-arrow-return-left me-1"></i> Back to menu
+            </a>
+            <a class="btn btn-sm btn-primary" asp-controller="Auth" asp-action="Profile" asp-route-userId="@userId">
+                <i class="bi bi-person me-1"></i> Profile
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4 py-lg-5">
+    <div class="page-header">
+        <div>
+            <div class="page-eyebrow"><i class="bi bi-receipt-cutoff"></i> Your orders</div>
+            <h1 class="page-title">My orders</h1>
+            <p class="page-subtitle">Follow your order from the oven to your door and re-order your favourites.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-primary" asp-controller="Dashboard" asp-action="Landing" asp-route-id="@userId">
+                <i class="bi bi-plus-lg me-1"></i> Order something new
+            </a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success" role="status">@successMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="panel p-5 text-center">
+            <i class="bi bi-receipt fs-1 text-muted d-block mb-3"></i>
+            <h5 class="fw-bold">No orders yet</h5>
+            <p class="text-muted mb-4">Your first Slice &amp; Co. order is only a few clicks away.</p>
+            <a class="btn btn-primary" asp-controller="Dashboard" asp-action="Landing" asp-route-id="@userId">
+                Browse the menu <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="customer-orders">
+            @foreach (var order in Model)
+            {
+                <article class="panel order-card mb-4" data-status="@order.Status">
+                    <div class="panel-header order-card-header">
+                        <div>
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="order-ref fs-6">#@order.OrderNumber</span>
+                                <span class="status-badge @order.StatusClass">@order.Status</span>
+                            </div>
+                            <p class="panel-subtitle mb-0 mt-1">
+                                <i class="bi bi-clock me-1"></i>@order.CreatedAtDisplay
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold fs-5">₹@order.Total</div>
+                            <span class="status-badge @order.PaymentStatusClass">@order.PaymentStatus · @order.PaymentMethodLabel</span>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row g-4">
+                            <div class="col-12 col-lg-7">
+                                <div class="order-detail-list mb-3">
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <div class="order-detail-item">
+                                            <span>@item.Quantity× @item.ItemName <span class="text-muted small">@(item.UnitPrice != item.LineTotal ? $"· ₹{item.UnitPrice} each" : "")</span></span>
+                                            <span class="fw-semibold">₹@item.LineTotal</span>
+                                        </div>
+                                    }
+                                </div>
+
+                                @if (order.Status != SliceAndCo.Models.OrderStatuses.Cancelled)
+                                {
+                                    <div class="tracker-progress">
+                                        <div class="progress-bar" role="progressbar" style="width: @(order.Progress)%;" aria-valuenow="@order.Progress" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                    <div class="tracker-labels">
+                                        <span>Received</span>
+                                        <span>Baking</span>
+                                        <span>Out for delivery</span>
+                                        <span>Delivered</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-secondary py-2 mb-0">
+                                        <i class="bi bi-x-circle me-1"></i> This order was cancelled.
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-12 col-lg-5">
+                                <div class="order-detail-summary">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted">Subtotal</span>
+                                        <span class="fw-semibold">₹@order.Subtotal</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted">Delivery fee</span>
+                                        <span class="fw-semibold">₹@order.DeliveryFee</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-top pt-2 mb-3">
+                                        <span class="fw-bold">Total</span>
+                                        <span class="fw-bold text-primary">₹@order.Total</span>
+                                    </div>
+                                    <div class="small text-muted mb-3">
+                                        <i class="bi bi-geo-alt me-1"></i>@order.DeliveryAddress
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(order.Notes))
+                                    {
+                                        <div class="small text-muted mb-3">
+                                            <i class="bi bi-chat-left-text me-1"></i>@order.Notes
+                                        </div>
+                                    }
+                                    @if (order.CanCancel)
+                                    {
+                                        <form asp-controller="Orders" asp-action="CancelOrder" method="post"
+                                              onsubmit="return confirm('Cancel this order? This cannot be undone.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@order.id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                                <i class="bi bi-x-circle me-1"></i> Cancel order
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

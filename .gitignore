@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Menu image uploads (runtime files)
+SliceAndCo/wwwroot/uploads/

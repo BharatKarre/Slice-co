@@ -1,4 +1,5 @@
 using SliceAndCo.Data;
+using SliceAndCo.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,9 @@ builder.Services.AddControllersWithViews();
 // Add services to get connectionstring
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<MenuCatalogService>();
+builder.Services.AddScoped<OrderService>();
 
 // Add services to initiate JWT Authentication
 builder.Services.AddAuthentication( options =>
@@ -33,6 +37,7 @@ builder.Services.AddAuthentication( options =>
         ValidateAudience = false,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
+        RoleClaimType = System.Security.Claims.ClaimTypes.Role,
         ValidIssuer = builder.Configuration["Jwt:Issuer"],
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(jwtKey))
@@ -80,6 +85,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Serve runtime uploads (MapStaticAssets only serves files from the build manifest).
+app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseAuthentication();

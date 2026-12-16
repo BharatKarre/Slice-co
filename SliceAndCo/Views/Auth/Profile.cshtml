@@ -36,6 +36,11 @@
             <h1 class="page-title">Account &amp; profile</h1>
             <p class="page-subtitle">Manage your personal details, delivery addresses and security settings.</p>
         </div>
+        <div class="page-actions">
+            <a class="btn btn-primary" asp-controller="Orders" asp-action="MyOrders">
+                <i class="bi bi-receipt me-1"></i> My orders
+            </a>
+        </div>
     </div>
 
     <div class="row g-4">
@@ -62,7 +67,15 @@
                 <div class="border-top pt-3 text-start">
                     <div class="d-flex justify-content-between text-muted small mb-2">
                         <span>Total orders</span>
-                        <strong class="text-dark">@Model.TotalOrders orders</strong>
+                        <strong class="text-dark">@Model.TotalOrders @(Model.TotalOrders == 1 ? "order" : "orders")</strong>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Total spent</span>
+                        <strong class="text-dark">₹@Model.TotalSpent</strong>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Last order</span>
+                        <strong class="text-dark text-end">@Model.LastOrdered</strong>
                     </div>
                     <div class="d-flex justify-content-between text-muted small">
                         <span>Member since</span>
